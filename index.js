@@ -108,17 +108,9 @@ async function isValidLocation(city, state, country) {
   }
 }
 
-function setURL(city, state, country) {
-  if (currentLocation.state) {
-    return `https://api.openweathermap.org/data/2.5/weather?q=${city},${state},${country}&appid=f604db20a39eb25fb77c35625cd7a41c`;
-  } else {
-    return `https://api.openweathermap.org/data/2.5/weather?q=${city},${country}&appid=f604db20a39eb25fb77c35625cd7a41c`;
-  }
-}
-
 async function getWeather(city, state, country) {
   // Fetches weather from open weather map API
-  const url = setURL(city, state, country);
+  const url = `https://api.openweathermap.org/data/2.5/weather?q=${city},${state},${country}&appid=f604db20a39eb25fb77c35625cd7a41c`;
   const isValidLocationRes = await isValidLocation(city, state, country);
   if (isValidLocationRes) {
     currentLocation = {
