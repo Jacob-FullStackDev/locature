@@ -100,7 +100,7 @@ async function getLocation(city, state, country) {
 }
 
 async function isValidLocation(city, state, country) {
-  await getLocation(city, state, country);
+  const location = await getLocation(city, state, country);
   if (location.state.toLowerCase() === state.toLowerCase() || !state) {
     return true;
   } else {
