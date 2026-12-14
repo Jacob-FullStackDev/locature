@@ -14,7 +14,6 @@ const dayNightContainer = document.getElementById("day-night-container"); // Cha
 /* INITIAL STATE */
 
 let unitInF = true;
-let weatherData = null;
 let localStorageSupported = true;
 let internalLocation = {
   city: "",
@@ -111,7 +110,6 @@ function externalLocationFactory() {
 }
 
 async function getWeather(city, state, country) {
-  // Fetches weather from open weather map API
   const url = `https://api.openweathermap.org/data/2.5/weather?q=${city},${state},${country}&appid=f604db20a39eb25fb77c35625cd7a41c`;
   const externalLocation = externalLocationFactory();
   const externalLocationObj = await externalLocation.create(
@@ -126,15 +124,14 @@ async function getWeather(city, state, country) {
       state: externalLocationObj.state,
       country: externalLocationObj.country,
     };
-    await fetch(url, { mode: `cors` })
+    return fetch(url, { mode: `cors` })
       .then((response) => {
         return response.json();
       })
       .then((data) => {
-        weatherData = data;
+        return data;
       })
       .catch((err) => console.error(err));
-    displayWeather(weatherData, unitInF);
   } else {
     console.error(
       `There is no ${city} within ${state}. Please either enter the correct state (not a state code, i.e. enter Colorado instead of CO) or don't enter a state.`,
@@ -153,8 +150,9 @@ function utilizeLocationBtns(
   country,
 ) {
   // Assigns event listeners to buttons
-  savedLocationBtn.addEventListener("click", () => {
-    getWeather(city, state, country);
+  savedLocationBtn.addEventListener("click", async () => {
+    const weatherData = await getWeather(city, state, country);
+    displayWeather(weatherData, unitInF);
   });
   removeSavedLocationBtn.addEventListener("click", (e) => {
     const removedLocationIdx = activeLocations.findIndex(
@@ -250,7 +248,7 @@ const interval = setInterval(() => {
 
 /* EVENT LISTENERS */
 
-locationInputForm.addEventListener("submit", (e) => {
+locationInputForm.addEventListener("submit", async (e) => {
   e.preventDefault();
   const tempCity = cityInputEl.value.trim();
   const tempCountry = countryInputEl.value.trim();
@@ -258,7 +256,9 @@ locationInputForm.addEventListener("submit", (e) => {
   cityInputEl.value = "";
   countryInputEl.value = "";
   stateInputEl.value = "";
-  getWeather(tempCity, tempState, tempCountry);
+  const weatherData = await getWeather(tempCity, tempState, tempCountry);
+  console.log(weatherData);
+  displayWeather(weatherData, unitInF);
 });
 
 toggleUnitBtn.addEventListener("click", () => {
@@ -301,7 +301,7 @@ saveBtn.addEventListener("click", () => {
       internalLocation.country,
       internalLocation,
     );
-    saveLocationToLocalStorage(currentLocation);
+    saveLocationToLocalStorage(internalLocation);
   } else {
     console.warn("Location already added");
   }
