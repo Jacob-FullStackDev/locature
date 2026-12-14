@@ -64,15 +64,21 @@ function toggleSaveLocationControls() {
   saveBtn.disabled = false;
 }
 
-function displayWeather(data, isInF = true) {
-  // Displays weather and handles unit conversion
-  const celsiusFormula = data.main.temp - 273.15;
-  const fahrenheitFormula = ((data.main.temp - 273.15) * 9) / 5 + 32;
-  const unit = isInF ? "°F" : "°C";
-  toggleUnitBtn.textContent = `In ${unit}`;
-  weatherDisplayEl.textContent = `It is currently ${isInF ? Math.round(fahrenheitFormula) : Math.round(celsiusFormula)} ${unit} in ${returnLocation(internalLocation)}`;
-  toggleSaveLocationControls();
+async function displayWeatherFactory(city, state, country) {
+  const weatherData = await getWeather(city, state, country);
+  return {
+    displayWeather(isInF = true) {
+      // Displays weather and handles unit conversion
+      const celsiusFormula = weatherData.main.temp - 273.15;
+      const fahrenheitFormula = ((weatherData.main.temp - 273.15) * 9) / 5 + 32;
+      const unit = isInF ? "°F" : "°C";
+      toggleUnitBtn.textContent = `In ${unit}`;
+      weatherDisplayEl.textContent = `It is currently ${isInF ? Math.round(fahrenheitFormula) : Math.round(celsiusFormula)} ${unit} in ${returnLocation(internalLocation)}`;
+      toggleSaveLocationControls();
+    },
+  };
 }
+
 function externalLocationFactory() {
   // Contains methods to fetch Geocoding API to return location's city/state/country and to check against internalLocation to ensure the location is valid
   return {
@@ -151,8 +157,8 @@ function utilizeLocationBtns(
 ) {
   // Assigns event listeners to buttons
   savedLocationBtn.addEventListener("click", async () => {
-    const weatherData = await getWeather(city, state, country);
-    displayWeather(weatherData, unitInF);
+    const weatherDisplay = await displayWeatherFactory(city, state, country);
+    weatherDisplay.displayWeather(unitInF);
   });
   removeSavedLocationBtn.addEventListener("click", (e) => {
     const removedLocationIdx = activeLocations.findIndex(
@@ -256,14 +262,22 @@ locationInputForm.addEventListener("submit", async (e) => {
   cityInputEl.value = "";
   countryInputEl.value = "";
   stateInputEl.value = "";
-  const weatherData = await getWeather(tempCity, tempState, tempCountry);
-  console.log(weatherData);
-  displayWeather(weatherData, unitInF);
+  const weatherDisplay = await displayWeatherFactory(
+    tempCity,
+    tempState,
+    tempCountry,
+  );
+  weatherDisplay.displayWeather(unitInF);
 });
 
-toggleUnitBtn.addEventListener("click", () => {
+toggleUnitBtn.addEventListener("click", async () => {
   unitInF = !unitInF;
-  displayWeather(weatherData, unitInF);
+  const weatherDisplay = await displayWeatherFactory(
+    internalLocation.city,
+    internalLocation.state,
+    internalLocation.country,
+  );
+  weatherDisplay.displayWeather(unitInF);
 });
 
 function saveLocationToLocalStorage(locationObj) {
