@@ -16,7 +16,7 @@ const dayNightContainer = document.getElementById("day-night-container"); // Cha
 let unitInF = true;
 let weatherData = null;
 let localStorageSupported = true;
-let currentLocation = {
+let internalLocation = {
   city: "",
   state: "",
   country: "",
@@ -71,52 +71,60 @@ function displayWeather(data, isInF = true) {
   const fahrenheitFormula = ((data.main.temp - 273.15) * 9) / 5 + 32;
   const unit = isInF ? "°F" : "°C";
   toggleUnitBtn.textContent = `In ${unit}`;
-  weatherDisplayEl.textContent = `It is currently ${isInF ? Math.round(fahrenheitFormula) : Math.round(celsiusFormula)} ${unit} in ${returnLocation(currentLocation)}`;
+  weatherDisplayEl.textContent = `It is currently ${isInF ? Math.round(fahrenheitFormula) : Math.round(celsiusFormula)} ${unit} in ${returnLocation(internalLocation)}`;
   toggleSaveLocationControls();
 }
-
-async function getLocation(city, state, country) {
-  let success;
-  return fetch(
-    `http://api.openweathermap.org/geo/1.0/direct?q=${city},${state},${country}&appid=f604db20a39eb25fb77c35625cd7a41c`,
-  )
-    .then((res) => {
-      if (!res.ok) {
-        success = false;
-        console.error(`Couldn't run valid state check: ${res.status}`);
+function externalLocationFactory() {
+  // Contains methods to fetch Geocoding API to return location's city/state/country and to check against internalLocation to ensure the location is valid
+  return {
+    async create(city, state, country) {
+      let success;
+      return fetch(
+        `http://api.openweathermap.org/geo/1.0/direct?q=${city},${state},${country}&appid=f604db20a39eb25fb77c35625cd7a41c`,
+      )
+        .then((res) => {
+          if (!res.ok) {
+            success = false;
+            console.error(`Couldn't run valid state check: ${res.status}`);
+          } else {
+            success = true;
+            return res.json();
+          }
+        })
+        .then((location) => {
+          if (success) {
+            return location[0];
+          }
+        })
+        .catch((err) => {
+          console.error(err);
+        });
+    },
+    validate(obj, state) {
+      if (obj.state.toLowerCase() === state.toLowerCase() || !state) {
+        return true;
       } else {
-        success = true;
-        return res.json();
+        return false;
       }
-    })
-    .then((location) => {
-      if (success) {
-        return location[0];
-      }
-    })
-    .catch((err) => {
-      console.error(err);
-    });
-}
-
-async function isValidLocation(city, state, country) {
-  const location = await getLocation(city, state, country);
-  if (location.state.toLowerCase() === state.toLowerCase() || !state) {
-    return true;
-  } else {
-    return false;
-  }
+    },
+  };
 }
 
 async function getWeather(city, state, country) {
   // Fetches weather from open weather map API
   const url = `https://api.openweathermap.org/data/2.5/weather?q=${city},${state},${country}&appid=f604db20a39eb25fb77c35625cd7a41c`;
-  const isValidLocationRes = await isValidLocation(city, state, country);
-  if (isValidLocationRes) {
-    currentLocation = {
-      city: city,
-      state: state,
-      country: country,
+  const externalLocation = externalLocationFactory();
+  const externalLocationObj = await externalLocation.create(
+    city,
+    state,
+    country,
+  );
+  const isValidLocation = externalLocation.validate(externalLocationObj, state);
+  if (isValidLocation) {
+    internalLocation = {
+      city: externalLocationObj.name,
+      state: externalLocationObj.state,
+      country: externalLocationObj.country,
     };
     await fetch(url, { mode: `cors` })
       .then((response) => {
@@ -163,7 +171,6 @@ function createLocationBtns(city, state, country, obj) {
   const savedLocationBtn = document.createElement("button");
   savedLocationContainerEl.id = returnLocation(obj);
   savedLocationBtn.textContent = `Fetch ${returnLocation(obj)}`;
-  currentLocation.id = savedLocationContainerEl.id;
   const removeSavedLocationBtn = document.createElement("button");
   removeSavedLocationBtn.textContent = "Remove location";
   savedLocationContainerEl.append(savedLocationBtn, removeSavedLocationBtn);
@@ -287,12 +294,12 @@ function saveLocationToLocalStorage(locationObj) {
 saveBtn.addEventListener("click", () => {
   // Checks if location has been added
   saveBtn.disabled = true;
-  if (!document.getElementById(`${returnLocation(currentLocation)}`)) {
+  if (!document.getElementById(`${returnLocation(internalLocation)}`)) {
     createLocationBtns(
-      currentLocation.city,
-      currentLocation.state,
-      currentLocation.country,
-      currentLocation,
+      internalLocation.city,
+      internalLocation.state,
+      internalLocation.country,
+      internalLocation,
     );
     saveLocationToLocalStorage(currentLocation);
   } else {
