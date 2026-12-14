@@ -22,7 +22,7 @@ let currentLocation = {
   country: "",
 };
 
-function returnLocation(location = currentLocation) {
+function returnLocation(location) {
   return `${location.city}, ${location.state}, ${location.country}`;
 }
 
@@ -90,7 +90,9 @@ async function getLocation(city, state, country) {
       }
     })
     .then((location) => {
-      if (success) return location[0];
+      if (success) {
+        return location[0];
+      }
     })
     .catch((err) => {
       console.error(err);
@@ -98,13 +100,8 @@ async function getLocation(city, state, country) {
 }
 
 async function isValidLocation(city, state, country) {
-  const location = await getLocation(city, state, country);
+  await getLocation(city, state, country);
   if (location.state.toLowerCase() === state.toLowerCase() || !state) {
-    currentLocation = {
-      city: city,
-      state: state,
-      country: country,
-    };
     return true;
   } else {
     return false;
@@ -124,6 +121,11 @@ async function getWeather(city, state, country) {
   const url = setURL(city, state, country);
   const isValidLocationRes = await isValidLocation(city, state, country);
   if (isValidLocationRes) {
+    currentLocation = {
+      city: city,
+      state: state,
+      country: country,
+    };
     await fetch(url, { mode: `cors` })
       .then((response) => {
         return response.json();
