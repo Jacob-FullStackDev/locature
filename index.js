@@ -116,10 +116,10 @@ async function isValidLocation(city, state, country) {
     return false;
   }
 }
-
-async function getWeather(city, state, country) {
+async function getWeather(city, state, country, calledFromSavedLocation) {
   // Fetches weather from open weather map API
-  const isValidLocationRes = await isValidLocation(city, state, country);
+  const isValidLocationRes =
+    calledFromSavedLocation || (await isValidLocation(city, state, country));
   if (isValidLocationRes) {
     await fetch(
       `https://api.openweathermap.org/data/2.5/weather?q=${city},${state},${country}&appid=f604db20a39eb25fb77c35625cd7a41c`,
@@ -261,6 +261,10 @@ locationInputForm.addEventListener("submit", (e) => {
 });
 
 toggleUnitBtn.addEventListener("click", () => {
+  if (toggleUnitBtn.classList.contains("hidden"))
+    return console.error(
+      "No weather data fetched yet, please enter a location to get it's weather data",
+    );
   unitInF = !unitInF;
   displayWeather(weatherData, unitInF);
 });
