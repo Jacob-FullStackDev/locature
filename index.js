@@ -64,8 +64,18 @@ function toggleSaveLocationControls() {
   saveBtn.disabled = false;
 }
 
-async function displayWeatherFactory(city, state, country) {
-  const weatherData = await getWeather(city, state, country);
+async function displayWeatherFactory(
+  city,
+  state,
+  country,
+  calledFromSavedLocation,
+) {
+  const weatherData = await getWeather(
+    city,
+    state,
+    country,
+    calledFromSavedLocation,
+  );
   if (weatherData) {
     return {
       displayWeather(isInF = true) {
@@ -163,7 +173,12 @@ function utilizeLocationBtns(
 ) {
   // Assigns event listeners to buttons
   savedLocationBtn.addEventListener("click", async () => {
-    const weatherDisplay = await displayWeatherFactory(city, state, country);
+    const weatherDisplay = await displayWeatherFactory(
+      city,
+      state,
+      country,
+      true,
+    );
     weatherDisplay.displayWeather(unitInF);
   });
   removeSavedLocationBtn.addEventListener("click", (e) => {
@@ -272,8 +287,8 @@ locationInputForm.addEventListener("submit", async (e) => {
     tempCity,
     tempState,
     tempCountry,
+    false,
   );
-  console.log(weatherDisplay);
   if (weatherDisplay) {
     weatherDisplay.displayWeather(unitInF);
   }
@@ -285,6 +300,7 @@ toggleUnitBtn.addEventListener("click", async () => {
     internalLocation.city,
     internalLocation.state,
     internalLocation.country,
+    false,
   );
   weatherDisplay.displayWeather(unitInF);
 });
