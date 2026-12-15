@@ -66,17 +66,20 @@ function toggleSaveLocationControls() {
 
 async function displayWeatherFactory(city, state, country) {
   const weatherData = await getWeather(city, state, country);
-  return {
-    displayWeather(isInF = true) {
-      // Displays weather and handles unit conversion
-      const celsiusFormula = weatherData.main.temp - 273.15;
-      const fahrenheitFormula = ((weatherData.main.temp - 273.15) * 9) / 5 + 32;
-      const unit = isInF ? "°F" : "°C";
-      toggleUnitBtn.textContent = `In ${unit}`;
-      weatherDisplayEl.textContent = `It is currently ${isInF ? Math.round(fahrenheitFormula) : Math.round(celsiusFormula)} ${unit} in ${returnLocation(internalLocation)}`;
-      toggleSaveLocationControls();
-    },
-  };
+  if (weatherData) {
+    return {
+      displayWeather(isInF = true) {
+        // Displays weather and handles unit conversion
+        const celsiusFormula = weatherData.main.temp - 273.15;
+        const fahrenheitFormula =
+          ((weatherData.main.temp - 273.15) * 9) / 5 + 32;
+        const unit = isInF ? "°F" : "°C";
+        toggleUnitBtn.textContent = `In ${unit}`;
+        weatherDisplayEl.textContent = `It is currently ${isInF ? Math.round(fahrenheitFormula) : Math.round(celsiusFormula)} ${unit} in ${returnLocation(internalLocation)}`;
+        toggleSaveLocationControls();
+      },
+    };
+  }
 }
 
 function externalLocationFactory() {
@@ -270,7 +273,10 @@ locationInputForm.addEventListener("submit", async (e) => {
     tempState,
     tempCountry,
   );
-  weatherDisplay.displayWeather(unitInF);
+  console.log(weatherDisplay);
+  if (weatherDisplay) {
+    weatherDisplay.displayWeather(unitInF);
+  }
 });
 
 toggleUnitBtn.addEventListener("click", async () => {
