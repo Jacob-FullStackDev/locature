@@ -58,11 +58,15 @@ if (!storageAvailable()) {
 
 /* GET WEATHER DATA */
 
-function toggleSaveLocationControls() {
+function toggleLocationControls() {
   // Makes toggle unit and save location buttons available after inital fetch
-  toggleUnitBtn.classList.remove("hidden");
-  saveBtn.classList.remove("hidden");
-  saveBtn.disabled = false;
+  if (
+    toggleUnitBtn.classList.contains("hidden") ||
+    saveBtn.classList.contains("hidden")
+  ) {
+    toggleUnitBtn.classList.remove("hidden");
+    saveBtn.classList.remove("hidden");
+  }
 }
 
 function displayWeather(data, isInF = true) {
@@ -72,7 +76,7 @@ function displayWeather(data, isInF = true) {
   const unit = isInF ? "°F" : "°C";
   toggleUnitBtn.textContent = `In ${unit}`;
   weatherDisplayEl.textContent = `It is currently ${isInF ? Math.round(fahrenheitFormula) : Math.round(celsiusFormula)} ${unit} in ${returnLocation(currentLocation)}`;
-  toggleSaveLocationControls();
+  toggleLocationControls();
 }
 
 async function getLocation(city, state, country) {
