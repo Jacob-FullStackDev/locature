@@ -84,7 +84,7 @@ function externalLocationFactory() {
   return {
     async create(city, state, country) {
       let success;
-      return fetch(
+      return await fetch(
         `http://api.openweathermap.org/geo/1.0/direct?q=${city},${state},${country}&appid=f604db20a39eb25fb77c35625cd7a41c`,
       )
         .then((res) => {
@@ -106,7 +106,7 @@ function externalLocationFactory() {
         });
     },
     validate(obj, state) {
-      if (obj.state.toLowerCase() === state.toLowerCase() || !state) {
+      if (obj && obj.state.toLowerCase() === state.toLowerCase()) {
         return true;
       } else {
         return false;
@@ -115,7 +115,7 @@ function externalLocationFactory() {
   };
 }
 
-async function getWeather(city, state, country) {
+async function getWeather(city, state, country, calledFromSavedLocation) {
   const url = `https://api.openweathermap.org/data/2.5/weather?q=${city},${state},${country}&appid=f604db20a39eb25fb77c35625cd7a41c`;
   const externalLocation = externalLocationFactory();
   const externalLocationObj = await externalLocation.create(
@@ -123,7 +123,10 @@ async function getWeather(city, state, country) {
     state,
     country,
   );
-  const isValidLocation = externalLocation.validate(externalLocationObj, state);
+  const isValidLocation =
+    calledFromSavedLocation ||
+    !state ||
+    externalLocation.validate(externalLocationObj, state);
   if (isValidLocation) {
     internalLocation = {
       city: externalLocationObj.name,
