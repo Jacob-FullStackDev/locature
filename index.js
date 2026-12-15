@@ -102,6 +102,11 @@ async function getLocation(city, state, country) {
 async function isValidLocation(city, state, country) {
   const location = await getLocation(city, state, country);
   if (location.state.toLowerCase() === state.toLowerCase() || !state) {
+    currentLocation = {
+      city: location.name,
+      state: location.state,
+      country: location.country,
+    };
     return true;
   } else {
     return false;
@@ -110,15 +115,12 @@ async function isValidLocation(city, state, country) {
 
 async function getWeather(city, state, country) {
   // Fetches weather from open weather map API
-  const url = `https://api.openweathermap.org/data/2.5/weather?q=${city},${state},${country}&appid=f604db20a39eb25fb77c35625cd7a41c`;
   const isValidLocationRes = await isValidLocation(city, state, country);
   if (isValidLocationRes) {
-    currentLocation = {
-      city: city,
-      state: state,
-      country: country,
-    };
-    await fetch(url, { mode: `cors` })
+    await fetch(
+      `https://api.openweathermap.org/data/2.5/weather?q=${city},${state},${country}&appid=f604db20a39eb25fb77c35625cd7a41c`,
+      { mode: `cors` },
+    )
       .then((response) => {
         return response.json();
       })
