@@ -69,13 +69,13 @@ function toggleLocationControls() {
   }
 }
 
-function displayWeather(data, isInF = true) {
+function displayWeather(data, isInF = true, locationObj) {
   // Displays weather and handles unit conversion
   const celsiusFormula = data.main.temp - 273.15;
   const fahrenheitFormula = ((data.main.temp - 273.15) * 9) / 5 + 32;
   const unit = isInF ? "°F" : "°C";
   toggleUnitBtn.textContent = `In ${unit}`;
-  weatherDisplayEl.textContent = `It is currently ${isInF ? Math.round(fahrenheitFormula) : Math.round(celsiusFormula)} ${unit} in ${returnLocation(currentLocation)}`;
+  weatherDisplayEl.textContent = `It is currently ${isInF ? Math.round(fahrenheitFormula) : Math.round(celsiusFormula)} ${unit} in ${returnLocation(locationObj)}`;
   toggleLocationControls();
 }
 
@@ -133,6 +133,7 @@ async function getWeather(city, state, country, calledFromSavedLocation) {
       })
       .catch((err) => console.error(err));
     displayWeather(weatherData, unitInF);
+    saveBtn.disabled = calledFromSavedLocation ? true : false;
   } else {
     console.error(
       `There is no ${city} within ${state}. Please either enter the correct state (not a state code, i.e. enter Colorado instead of CO) or don't enter a state.`,
@@ -152,7 +153,7 @@ function utilizeLocationBtns(
 ) {
   // Assigns event listeners to buttons
   savedLocationBtn.addEventListener("click", () => {
-    getWeather(city, state, country);
+    getWeather(city, state, country, true);
   });
   removeSavedLocationBtn.addEventListener("click", (e) => {
     const removedLocationIdx = activeLocations.findIndex(
@@ -257,7 +258,7 @@ locationInputForm.addEventListener("submit", (e) => {
   cityInputEl.value = "";
   countryInputEl.value = "";
   stateInputEl.value = "";
-  getWeather(tempCity, tempState, tempCountry);
+  getWeather(tempCity, tempState, tempCountry, false);
 });
 
 toggleUnitBtn.addEventListener("click", () => {
@@ -295,8 +296,8 @@ function saveLocationToLocalStorage(locationObj) {
 }
 
 saveBtn.addEventListener("click", () => {
-  // Checks if location has been added
   saveBtn.disabled = true;
+  // Checks if location has been added
   if (!document.getElementById(`${returnLocation(currentLocation)}`)) {
     createLocationBtns(
       currentLocation.city,
