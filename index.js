@@ -69,13 +69,13 @@ function toggleLocationControls() {
   }
 }
 
-function displayWeather(data, locationObj, isInF = true) {
+function displayWeather(data, location, isInF = true) {
   // Displays weather and handles unit conversion
   const celsiusFormula = data.main.temp - 273.15;
   const fahrenheitFormula = ((data.main.temp - 273.15) * 9) / 5 + 32;
   const unit = isInF ? "°F" : "°C";
   toggleUnitBtn.textContent = `In ${unit}`;
-  weatherDisplayEl.textContent = `It is currently ${isInF ? Math.round(fahrenheitFormula) : Math.round(celsiusFormula)} ${unit} in ${returnLocation(locationObj)}`;
+  weatherDisplayEl.textContent = `It is currently ${isInF ? Math.round(fahrenheitFormula) : Math.round(celsiusFormula)} ${unit} in ${returnLocation(location)}`;
   toggleLocationControls();
 }
 function setGetLocationURL(location) {
@@ -98,9 +98,9 @@ async function getLocation(location) {
         return res.json();
       }
     })
-    .then((location) => {
+    .then((comparisonLocation) => {
       if (success) {
-        return location[0];
+        return comparisonLocation[0];
       }
     })
     .catch((err) => {
@@ -282,10 +282,10 @@ toggleUnitBtn.addEventListener("click", () => {
   displayWeather(weatherData, currentLocation, unitInF);
 });
 
-function saveLocationToLocalStorage(locationObj) {
+function saveLocationToLocalStorage(location) {
   if (localStorageSupported) {
     try {
-      activeLocations.push({ ...locationObj });
+      activeLocations.push({ ...location });
       localStorage.setItem("Active locations", JSON.stringify(activeLocations));
     } catch (err) {
       if (
