@@ -78,12 +78,17 @@ function displayWeather(data, locationObj, isInF = true) {
   weatherDisplayEl.textContent = `It is currently ${isInF ? Math.round(fahrenheitFormula) : Math.round(celsiusFormula)} ${unit} in ${returnLocation(locationObj)}`;
   toggleLocationControls();
 }
+function setGetLocationURL(location) {
+  if (location.state) {
+    return `http://api.openweathermap.org/geo/1.0/direct?q=${location.city},${location.state},${location.country}&appid=f604db20a39eb25fb77c35625cd7a41c`;
+  }
+  return `http://api.openweathermap.org/geo/1.0/direct?q=${location.city},${location.country}&appid=f604db20a39eb25fb77c35625cd7a41c`;
+}
 
 async function getLocation(location) {
   let success;
-  return await fetch(
-    `http://api.openweathermap.org/geo/1.0/direct?q=${location.city},${location.state},${location.country}&appid=f604db20a39eb25fb77c35625cd7a41c`,
-  )
+  const url = setGetLocationURL(location);
+  return await fetch(url)
     .then((res) => {
       if (!res.ok) {
         success = false;
