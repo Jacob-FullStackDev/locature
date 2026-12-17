@@ -81,7 +81,7 @@ function displayWeather(data, locationObj, isInF = true) {
 
 async function getLocation(location) {
   let success;
-  return fetch(
+  return await fetch(
     `http://api.openweathermap.org/geo/1.0/direct?q=${location.city},${location.state},${location.country}&appid=f604db20a39eb25fb77c35625cd7a41c`,
   )
     .then((res) => {
@@ -103,44 +103,59 @@ async function getLocation(location) {
     });
 }
 
-async function isValidLocation(locationObj) {
-  const location = await getLocation(locationObj);
+async function validateLocation(comparisonLocation, location) {
   if (
-    location.state.toLowerCase() === locationObj.state.toLowerCase() ||
-    !locationObj.state
+    location.state.toLowerCase() === comparisonLocation.state.toLowerCase() ||
+    !location.state
   ) {
-    currentLocation = {
-      city: location.name,
-      state: location.state,
-      country: location.country,
-    };
     return true;
   } else {
     return false;
   }
 }
+
+async function fetchWeather(calledFromSavedLocation) {
+  await fetch(
+    `https://api.openweathermap.org/data/2.5/weather?q=${currentLocation.city},${currentLocation.state},${currentLocation.country}&appid=f604db20a39eb25fb77c35625cd7a41c`,
+  )
+    .then((response) => {
+      return response.json();
+    })
+    .then((data) => {
+      weatherData = data;
+    })
+    .catch((err) => console.error(err));
+  displayWeather(weatherData, currentLocation, unitInF);
+  saveBtn.disabled = calledFromSavedLocation ? true : false;
+}
+
 async function getWeather(location, calledFromSavedLocation) {
   // Fetches weather from open weather map API
-  const isValidLocationRes =
-    calledFromSavedLocation || (await isValidLocation(location));
-  if (isValidLocationRes) {
-    await fetch(
-      `https://api.openweathermap.org/data/2.5/weather?q=${location.city},${location.state},${location.country}&appid=f604db20a39eb25fb77c35625cd7a41c`,
-      { mode: `cors` },
-    )
-      .then((response) => {
-        return response.json();
-      })
-      .then((data) => {
-        weatherData = data;
-      })
-      .catch((err) => console.error(err));
-    displayWeather(weatherData, location, unitInF);
-    saveBtn.disabled = calledFromSavedLocation ? true : false;
-  } else {
-    console.error(
-      `There is no ${location.city} within ${location.state}. Please either enter the correct state (not a state code, i.e. enter Colorado instead of CO) or don't enter a state.`,
+  if (calledFromSavedLocation) {
+    currentLocation = {
+      city: location.city,
+      state: location.state,
+      country: location.country,
+    };
+    return fetchWeather(true);
+  } else if (!calledFromSavedLocation) {
+    const comparisonLocation = await getLocation(location);
+    const isValidLocation = await validateLocation(
+      comparisonLocation,
+      location,
     );
+    if (isValidLocation) {
+      currentLocation = {
+        city: comparisonLocation.name,
+        state: comparisonLocation.state,
+        country: comparisonLocation.country,
+      };
+      return fetchWeather(false);
+    } else {
+      console.error(
+        `There is no ${location.city} within ${location.state}. Please either enter the correct state (not a state code, i.e. enter Colorado instead of CO) or don't enter a state.`,
+      );
+    }
   }
 }
 
@@ -171,7 +186,6 @@ function createLocationBtns(location) {
   const savedLocationBtn = document.createElement("button");
   savedLocationContainerEl.id = returnLocation(location);
   savedLocationBtn.textContent = `Fetch ${returnLocation(location)}`;
-  currentLocation.id = savedLocationContainerEl.id;
   const removeSavedLocationBtn = document.createElement("button");
   removeSavedLocationBtn.textContent = "Remove location";
   savedLocationContainerEl.append(savedLocationBtn, removeSavedLocationBtn);
@@ -243,7 +257,7 @@ const interval = setInterval(() => {
 
 locationInputForm.addEventListener("submit", (e) => {
   e.preventDefault();
-  const tempLocation = {
+  currentLocation = {
     city: cityInputEl.value.trim(),
     state: stateInputEl.value.trim(),
     country: countryInputEl.value.trim(),
@@ -251,7 +265,7 @@ locationInputForm.addEventListener("submit", (e) => {
   cityInputEl.value = "";
   countryInputEl.value = "";
   stateInputEl.value = "";
-  getWeather(tempLocation, false);
+  getWeather(currentLocation, false);
 });
 
 toggleUnitBtn.addEventListener("click", () => {
