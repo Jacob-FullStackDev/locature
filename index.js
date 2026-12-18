@@ -252,20 +252,13 @@ function toggleClasses(els, addClass, removeClass) {
   })
 }
 
-// function toggleDayOrNight() {
-//   if (dayNightState.isDayTime) {
-//     toggleClasses(dayNightContainer, "day", "night");
-//   } else {
-//     toggleClasses(dayNightContainer, "night", "day");
-//   }
-// }
-
-// const interval = setInterval(() => {
-//   toggleDayOrNight();
-// }, dayNightState.calculateFinalMSDuration());
 
 /* EVENT LISTENERS */
-
+function clearInputs(...inputEls) {
+  inputEls.forEach((input) => {
+  input.value = ''
+  })
+}
 locationInputForm.addEventListener("submit", (e) => {
   e.preventDefault();
   currentLocation = {
@@ -273,9 +266,7 @@ locationInputForm.addEventListener("submit", (e) => {
     state: stateInputEl.value.trim(),
     country: countryInputEl.value.trim(),
   };
-  cityInputEl.value = "";
-  countryInputEl.value = "";
-  stateInputEl.value = "";
+  clearInputs(cityInputEl, stateInputEl, countryInputEl);
   handleWeatherData(currentLocation, false);
 });
 
