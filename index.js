@@ -86,26 +86,17 @@ function setGetLocationURL(location) {
 }
 
 async function getLocation(location) {
-  let success;
   const url = setGetLocationURL(location);
-  return await fetch(url)
-    .then((res) => {
-      if (!res.ok) {
-        success = false;
-        console.error(`Couldn't run valid state check: ${res.status}`);
-      } else {
-        success = true;
-        return res.json();
-      }
-    })
-    .then((comparisonLocation) => {
-      if (success) {
-        return comparisonLocation[0];
-      }
-    })
-    .catch((err) => {
-      console.error(err);
-    });
+  try {
+    const response = await fetch(url);
+    if (!response.ok) {
+      throw new Error(`Couldn't get location data (HTTP ${response.status})`);
+    }
+    const comparisonLocation = await response.json(); // Location data array to compare user-inputted location against to validate
+    return comparisonLocation[0]; // The location data itself
+  } catch (e) {
+    console.error(e);
+  }
 }
 
 async function validateLocation(comparisonLocation, location) {
@@ -125,7 +116,7 @@ async function fetchWeather(calledFromSavedLocation) {
       `https://api.openweathermap.org/data/2.5/weather?q=${currentLocation.city},${currentLocation.state},${currentLocation.country}&appid=f604db20a39eb25fb77c35625cd7a41c`,
     );
     if (!response.ok) {
-      throw new Error(`Couldn't fetch location (HTTP ${res.status})`);
+      throw new Error(`Couldn't get weather data (HTTP ${response.status})`);
     }
     weatherData = await response.json();
   } catch (e) {
