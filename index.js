@@ -209,45 +209,60 @@ if (localStorage["Active locations"]) {
 
 /* DAY/NIGHT CYCLE CONTAINER */
 
-const time = {
-  currentHours: Number(new Date().getHours()),
-  currentMinutes: Number(new Date().getMinutes()),
-  currentSeconds: Number(new Date().getSeconds()),
-};
-
-const dayNightState = {
-  isDayTime: time.currentHours <= 18 && time.currentHours >= 6 ? true : false,
-  hoursUntilSetInterval:
-    time.currentHours <= 18 && time.currentHours >= 6
-      ? 18 - time.currentHours
-      : 30 - time.currentHours,
-  minutesUntilSetInterval: 60 - time.currentMinutes,
-  secondsUntilSetInterval: 60 - time.currentSeconds,
-  calculateFinalMSDuration: function () {
-    return (
-      this.hoursUntilSetInterval * 3_600_000 +
-      this.minutesUntilSetInterval * 60_000 +
-      this.secondsUntilSetInterval * 1_000
-    );
-  },
-};
-
-function toggleClasses(el, addClass, removeClass) {
-  el.classList.add(addClass);
-  el.classList.remove(removeClass);
+// function setDurationUntilDayOrNight() {
+//   let currentHours = Number(new Date().getHours())
+//   let currentMinutes = Number(new Date().getMinutes())
+//   let currentSeconds = Number(new Date().getSeconds())
+//   let timeOfDay;
+//   if (currentHours > 0 && currentHours < 17) {
+//   timeOfDay = 'Day'
+//   } else {
+//   timeOfDay = 'Night'
+//   }
+// }
+function time() {
+  return {
+    hour: Number(new Date().getHours()),
+    minutes: Number(new Date().getMinutes()),
+    seconds: Number(new Date().getSeconds())
+}
 }
 
-function toggleDayOrNight() {
-  if (dayNightState.isDayTime) {
-    toggleClasses(dayNightContainer, "day", "night");
-  } else {
-    toggleClasses(dayNightContainer, "night", "day");
-  }
+function setTimeOfDay() {
+  const currHour = time().hour;
+  if (currHour >= 0 && currHour <= 18) return "day";
+  else return "night";
 }
 
-const interval = setInterval(() => {
-  toggleDayOrNight();
-}, dayNightState.calculateFinalMSDuration());
+function calculateDurationToDayOrNight() {
+  const currTime = time();
+  const timeOfDay = setTimeOfDay();
+  const hoursUntilDayOrNight = timeOfDay === 'day' ? 17 - currTime.hour : 29 - currTime.hour
+  const minutesUntilDayOrNight = 60 - currTime.minutes
+  const secondsUntilDayOrNight = 60 - currTime.seconds
+  const finalDuration = hoursUntilDayOrNight * 3_600_000 + minutesUntilDayOrNight * 60_000 + secondsUntilDayOrNight * 1_000
+  return finalDuration;
+}
+
+
+function toggleClasses(els, addClass, removeClass) {
+  els.forEach((el) => {
+    el.classList.add(addClass);
+    el.classList.remove(removeClass);
+  })
+}
+
+// function toggleDayOrNight() {
+//   if (dayNightState.isDayTime) {
+//     toggleClasses(dayNightContainer, "day", "night");
+//   } else {
+//     toggleClasses(dayNightContainer, "night", "day");
+//   }
+// }
+
+// const interval = setInterval(() => {
+//   toggleDayOrNight();
+// }, dayNightState.calculateFinalMSDuration());
 
 /* EVENT LISTENERS */
 
