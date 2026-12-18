@@ -78,15 +78,15 @@ function displayWeather(data, location, isInF = true) {
   weatherDisplayEl.textContent = `It is currently ${isInF ? Math.round(fahrenheitFormula) : Math.round(celsiusFormula)} ${unit} in ${returnLocation(location)}`;
   toggleLocationControls();
 }
-function setGetLocationURL(location) {
+function setFetchLocationURL(location) {
   if (location.state) {
     return `http://api.openweathermap.org/geo/1.0/direct?q=${location.city},${location.state},${location.country}&appid=f604db20a39eb25fb77c35625cd7a41c`;
   }
   return `http://api.openweathermap.org/geo/1.0/direct?q=${location.city},${location.country}&appid=f604db20a39eb25fb77c35625cd7a41c`;
 }
 
-async function getLocation(location) {
-  const url = setGetLocationURL(location);
+async function fetchLocation(location) {
+  const url = setFetchLocationURL(location);
   try {
     const response = await fetch(url);
     if (!response.ok) {
@@ -126,8 +126,7 @@ async function fetchWeather(calledFromSavedLocation) {
   saveBtn.disabled = calledFromSavedLocation ? true : false;
 }
 
-async function getWeather(location, calledFromSavedLocation) {
-  // Fetches weather from open weather map API
+async function handleWeatherData(location, calledFromSavedLocation) {
   if (calledFromSavedLocation) {
     currentLocation = {
       city: location.city,
@@ -136,7 +135,7 @@ async function getWeather(location, calledFromSavedLocation) {
     };
     return fetchWeather(true);
   } else if (!calledFromSavedLocation) {
-    const comparisonLocation = await getLocation(location);
+    const comparisonLocation = await fetchLocation(location);
     const isValidLocation = await validateLocation(
       comparisonLocation,
       location,
@@ -166,7 +165,7 @@ function utilizeLocationBtns(
 ) {
   // Assigns event listeners to buttons
   savedLocationBtn.addEventListener("click", () => {
-    getWeather(location, true);
+    handleWeatherData(location, true);
   });
   removeSavedLocationBtn.addEventListener("click", (e) => {
     const removedLocationIdx = activeLocations.findIndex(
@@ -262,7 +261,7 @@ locationInputForm.addEventListener("submit", (e) => {
   cityInputEl.value = "";
   countryInputEl.value = "";
   stateInputEl.value = "";
-  getWeather(currentLocation, false);
+  handleWeatherData(currentLocation, false);
 });
 
 toggleUnitBtn.addEventListener("click", () => {
