@@ -120,16 +120,17 @@ async function validateLocation(comparisonLocation, location) {
 }
 
 async function fetchWeather(calledFromSavedLocation) {
-  await fetch(
-    `https://api.openweathermap.org/data/2.5/weather?q=${currentLocation.city},${currentLocation.state},${currentLocation.country}&appid=f604db20a39eb25fb77c35625cd7a41c`,
-  )
-    .then((response) => {
-      return response.json();
-    })
-    .then((data) => {
-      weatherData = data;
-    })
-    .catch((err) => console.error(err));
+  try {
+    const response = await fetch(
+      `https://api.openweathermap.org/data/2.5/weather?q=${currentLocation.city},${currentLocation.state},${currentLocation.country}&appid=f604db20a39eb25fb77c35625cd7a41c`,
+    );
+    if (!response.ok) {
+      throw new Error(`Couldn't fetch location (HTTP ${res.status})`);
+    }
+    weatherData = await response.json();
+  } catch (e) {
+    console.error(e);
+  }
   displayWeather(weatherData, currentLocation, unitInF);
   saveBtn.disabled = calledFromSavedLocation ? true : false;
 }
