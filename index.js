@@ -234,21 +234,30 @@ function setHoursUntilDayOrNight() {
 function calculateDurationToDayOrNight() {
   const currTime = time();
   const hoursUntilDayOrNight = setHoursUntilDayOrNight();
-  const minutesUntilDayOrNight = 60 - currTime.minutes
+  const minutesUntilDayOrNight = 59 - currTime.minutes
   const secondsUntilDayOrNight = 60 - currTime.seconds
   const finalDuration = hoursUntilDayOrNight * 3_600_000 + minutesUntilDayOrNight * 60_000 + secondsUntilDayOrNight * 1_000
   return finalDuration;
 }
 
-function setTimerUntilDayOrNight() {
-setTimeout(() => setTimerUntilDayOrNight, calculateDurationToDayOrNight)
-}
-
 function toggleClasses(el, addClass, removeClass) {
     el.classList.add(addClass);
     el.classList.remove(removeClass);
-  }
+}
+  
+function updateElementsBasedOnTimeOfDay() {
+  const timeOfDay = setTimeOfDay();
+  if (timeOfDay === 'night') toggleClasses(document.body, 'night', 'day')
+  else toggleClasses(document.body, 'day', 'night')
+}
 
+function setTimerUntilDayOrNight() {
+  updateElementsBasedOnTimeOfDay();
+  const testDuration = calculateDurationToDayOrNight();
+  console.log(testDuration / 1000 / 60)
+    setTimeout(() => setTimerUntilDayOrNight, testDuration);
+  }
+setTimerUntilDayOrNight();
 
 /* EVENT LISTENERS */
 
