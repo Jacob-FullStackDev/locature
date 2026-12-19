@@ -1,4 +1,5 @@
-// HTML element selectors
+/* HTML ELEMENT SELECTORS */
+
 const countryInputEl = document.getElementById("country");
 const cityInputEl = document.getElementById("city");
 const stateInputEl = document.getElementById("state");
@@ -11,7 +12,7 @@ const savedLocationsEl = document.getElementById(
 ); // Locations container
 const dayNightContainer = document.getElementById("day-night-container"); // Changes color based on if it's day or night
 
-/* INITIAL STATE */
+/* INITIAL GLOBAL STATE */
 
 let unitInF = true;
 let weatherData = null;
@@ -26,11 +27,20 @@ function returnLocation(location) {
   return `${location.city}, ${location.state}, ${location.country}`;
 }
 
-const activeLocations = localStorage["Active locations"]
-  ? JSON.parse(localStorage["Active locations"])
-  : [];
+/* HELPER FUNCTIONS */
 
-/* LOCAL STORAGE */
+function clearInputs(...inputEls) {
+  inputEls.forEach((input) => {
+    input.value = "";
+  });
+}
+
+function toggleClasses(el, addClass, removeClass) {
+  el.classList.add(addClass);
+  el.classList.remove(removeClass);
+}
+
+/* LOCAL STORAGE FEATURE */
 
 function storageAvailable() {
   try {
@@ -56,7 +66,51 @@ if (!storageAvailable()) {
   );
 }
 
-/* GET WEATHER DATA */
+const activeLocations = localStorage["Active locations"]
+  ? JSON.parse(localStorage["Active locations"])
+  : [];
+
+  /* Create Saved Location Buttons from localStorage */
+
+if (localStorage["Active locations"]) {
+  for (
+    let i = 0;
+    i < JSON.parse(localStorage["Active locations"]).length;
+    i++
+  ) {
+    const savedLocation = JSON.parse(localStorage["Active locations"])[i];
+    createLocationBtns(savedLocation);
+  }
+}
+
+/* Save Location to localStorage */
+
+function saveLocationToLocalStorage(location) {
+  if (localStorageSupported) {
+    try {
+      activeLocations.push({ ...location });
+      localStorage.setItem("Active locations", JSON.stringify(activeLocations));
+    } catch (err) {
+      if (
+        err.name === "QuotaExceededError" ||
+        err.name === "NS_ERROR_DOM_QUOTA_REACHED"
+      ) {
+        console.error(
+          "Local storage is full, couldn't save location to local storage, to save it please delete a few locations to clear space.",
+        );
+      } else {
+        console.error(
+          `There was an error saving location to localStorage: ${err.message}`,
+        );
+      }
+    }
+  } else
+    console.warn(
+      "Location couldn't be saved to local storage, the saved location will be cleared after you exit or reload the page",
+    );
+}
+
+/* WEATHER DATA FEATURE */
 
 function toggleLocationControls() {
   // Makes toggle unit and save location buttons available after inital fetch
@@ -78,6 +132,9 @@ function displayWeather(data, location, isInF = true) {
   weatherDisplayEl.textContent = `It is currently ${isInF ? Math.round(fahrenheitFormula) : Math.round(celsiusFormula)} ${unit} in ${returnLocation(location)}`;
   toggleLocationControls();
 }
+
+/* VALIDATE USER-INPUTTED LOCATION */
+
 function setFetchLocationURL(location) {
   if (location.state) {
     return `http://api.openweathermap.org/geo/1.0/direct?q=${location.city},${location.state},${location.country}&appid=f604db20a39eb25fb77c35625cd7a41c`;
@@ -109,6 +166,8 @@ async function validateLocation(comparisonLocation, location) {
     return false;
   }
 }
+
+/* FETCH WEATHER DATA */
 
 async function fetchWeather(calledFromSavedLocation) {
   try {
@@ -155,7 +214,7 @@ async function handleWeatherData(location, calledFromSavedLocation) {
   }
 }
 
-/* CREATE SAVED LOCATION BUTTONS */
+/* SAVED LOCATION FEATURE */
 
 function utilizeLocationBtns(
   savedLocationBtn,
@@ -194,20 +253,7 @@ function createLocationBtns(location) {
   );
 }
 
-/* CREATE SAVED LOCATION BUTTONS FROM LOCALSTORAGE */
-
-if (localStorage["Active locations"]) {
-  for (
-    let i = 0;
-    i < JSON.parse(localStorage["Active locations"]).length;
-    i++
-  ) {
-    const savedLocation = JSON.parse(localStorage["Active locations"])[i];
-    createLocationBtns(savedLocation);
-  }
-}
-
-/* DAY/NIGHT CYCLE CONTAINER */
+/* TIME OF DAY FEATURE */
 
 function time() {
   return {
@@ -239,11 +285,6 @@ function calculateDurationToDayOrNight() {
   const finalDuration = hoursUntilDayOrNight * 3_600_000 + minutesUntilDayOrNight * 60_000 + secondsUntilDayOrNight * 1_000
   return finalDuration;
 }
-
-function toggleClasses(el, addClass, removeClass) {
-    el.classList.add(addClass);
-    el.classList.remove(removeClass);
-}
   
 function updateElementsBasedOnTimeOfDay() {
   const timeOfDay = setTimeOfDay();
@@ -256,16 +297,11 @@ function setTimerUntilDayOrNight() {
   const testDuration = calculateDurationToDayOrNight();
   console.log(testDuration / 1000 / 60)
     setTimeout(() => setTimerUntilDayOrNight, testDuration);
-  }
+}
+
 setTimerUntilDayOrNight();
 
 /* EVENT LISTENERS */
-
-function clearInputs(...inputEls) {
-  inputEls.forEach((input) => {
-  input.value = ''
-  })
-}
 
 locationInputForm.addEventListener("submit", (e) => {
   e.preventDefault();
@@ -286,31 +322,6 @@ toggleUnitBtn.addEventListener("click", () => {
   unitInF = !unitInF;
   displayWeather(weatherData, currentLocation, unitInF);
 });
-
-function saveLocationToLocalStorage(location) {
-  if (localStorageSupported) {
-    try {
-      activeLocations.push({ ...location });
-      localStorage.setItem("Active locations", JSON.stringify(activeLocations));
-    } catch (err) {
-      if (
-        err.name === "QuotaExceededError" ||
-        err.name === "NS_ERROR_DOM_QUOTA_REACHED"
-      ) {
-        console.error(
-          "Local storage is full, couldn't save location to local storage, to save it please delete a few locations to clear space.",
-        );
-      } else {
-        console.error(
-          `There was an error saving location to localStorage: ${err.message}`,
-        );
-      }
-    }
-  } else
-    console.warn(
-      "Location couldn't be saved to local storage, the saved location will be cleared after you exit or reload the page",
-    );
-}
 
 saveBtn.addEventListener("click", () => {
   saveBtn.disabled = true;
