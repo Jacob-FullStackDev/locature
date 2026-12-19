@@ -244,12 +244,10 @@ function setTimerUntilDayOrNight() {
 setTimeout(() => setTimerUntilDayOrNight, calculateDurationToDayOrNight)
 }
 
-function toggleClasses(els, addClass, removeClass) {
-  els.forEach((el) => {
+function toggleClasses(el, addClass, removeClass) {
     el.classList.add(addClass);
     el.classList.remove(removeClass);
-  })
-}
+  }
 
 
 /* EVENT LISTENERS */
