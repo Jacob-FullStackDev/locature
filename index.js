@@ -134,10 +134,10 @@ function createWeatherElements(fahrenheitFormula, celsiusFormula, unit, location
   weatherDisplayEl.append(temperatureEl, conditionsIconEl);
 }
 
-function displayWeather(data, location) {
+function displayWeather(location) {
   // Displays weather and handles unit conversion
-  const celsiusFormula = data.main.temp - 273.15;
-  const fahrenheitFormula = ((data.main.temp - 273.15) * 9) / 5 + 32;
+  const celsiusFormula = weatherData.main.temp - 273.15;
+  const fahrenheitFormula = ((weatherData.main.temp - 273.15) * 9) / 5 + 32;
   const unit = unitInF ? "°F" : "°C";
   toggleUnitBtn.textContent = `In ${unit}`;
   createWeatherElements(fahrenheitFormula, celsiusFormula, unit, location);
@@ -192,7 +192,7 @@ async function fetchWeather(calledFromSavedLocation) {
   } catch (e) {
     console.error(e);
   }
-  displayWeather(weatherData, currentLocation);
+  displayWeather(currentLocation);
   saveBtn.disabled = calledFromSavedLocation ? true : false;
 }
 
@@ -332,7 +332,7 @@ toggleUnitBtn.addEventListener("click", () => {
       "No weather data fetched yet, please enter a location to get it's weather data",
     );
   unitInF = !unitInF;
-  displayWeather(weatherData, currentLocation);
+  displayWeather(currentLocation);
 });
 
 saveBtn.addEventListener("click", () => {
