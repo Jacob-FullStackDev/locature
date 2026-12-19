@@ -209,17 +209,6 @@ if (localStorage["Active locations"]) {
 
 /* DAY/NIGHT CYCLE CONTAINER */
 
-// function setDurationUntilDayOrNight() {
-//   let currentHours = Number(new Date().getHours())
-//   let currentMinutes = Number(new Date().getMinutes())
-//   let currentSeconds = Number(new Date().getSeconds())
-//   let timeOfDay;
-//   if (currentHours > 0 && currentHours < 17) {
-//   timeOfDay = 'Day'
-//   } else {
-//   timeOfDay = 'Night'
-//   }
-// }
 function time() {
   return {
     hour: Number(new Date().getHours()),
@@ -230,20 +219,30 @@ function time() {
 
 function setTimeOfDay() {
   const currHour = time().hour;
-  if (currHour >= 0 && currHour <= 18) return "day";
+  if (currHour >= 6 && currHour <= 18) return "day";
   else return "night";
 }
 
+function setHoursUntilDayOrNight() {
+    const currHour = time().hour
+    const timeOfDay = setTimeOfDay();
+    if (timeOfDay === "day") return 17 - currHour; 
+    if (timeOfDay === "night" && currHour >= 18) return 29 - currHour;
+    if (timeOfDay === "night" && currHour < 6) return 6 - currHour;
+    }
+
 function calculateDurationToDayOrNight() {
   const currTime = time();
-  const timeOfDay = setTimeOfDay();
-  const hoursUntilDayOrNight = timeOfDay === 'day' ? 17 - currTime.hour : 29 - currTime.hour
+  const hoursUntilDayOrNight = setHoursUntilDayOrNight();
   const minutesUntilDayOrNight = 60 - currTime.minutes
   const secondsUntilDayOrNight = 60 - currTime.seconds
   const finalDuration = hoursUntilDayOrNight * 3_600_000 + minutesUntilDayOrNight * 60_000 + secondsUntilDayOrNight * 1_000
   return finalDuration;
 }
 
+function setTimerUntilDayOrNight() {
+setTimeout(() => setTimerUntilDayOrNight, calculateDurationToDayOrNight)
+}
 
 function toggleClasses(els, addClass, removeClass) {
   els.forEach((el) => {
@@ -254,11 +253,13 @@ function toggleClasses(els, addClass, removeClass) {
 
 
 /* EVENT LISTENERS */
+
 function clearInputs(...inputEls) {
   inputEls.forEach((input) => {
   input.value = ''
   })
 }
+
 locationInputForm.addEventListener("submit", (e) => {
   e.preventDefault();
   currentLocation = {
