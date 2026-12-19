@@ -23,10 +23,6 @@ let currentLocation = {
   country: "",
 };
 
-function returnLocation(location) {
-  return `${location.city}, ${location.state}, ${location.country}`;
-}
-
 /* HELPER FUNCTIONS */
 
 function clearInputs(...inputEls) {
@@ -38,6 +34,10 @@ function clearInputs(...inputEls) {
 function toggleClasses(el, addClass, removeClass) {
   el.classList.add(addClass);
   el.classList.remove(removeClass);
+}
+
+function returnLocation(location) {
+  return `${location.city}, ${location.state}, ${location.country}`;
 }
 
 /* LOCAL STORAGE FEATURE */
@@ -112,6 +112,8 @@ function saveLocationToLocalStorage(location) {
 
 /* WEATHER DATA FEATURE */
 
+/* Weather Data Feature Helper Functions */
+
 function toggleLocationControls() {
   // Makes toggle unit and save location buttons available after inital fetch
   if (
@@ -123,13 +125,20 @@ function toggleLocationControls() {
   }
 }
 
-function displayWeather(data, location, isInF = true) {
+function createWeatherElements(fahrenheitFormula, celsiusFormula, unit) {
+  const temperatureEl = document.createElement("h2");
+  const conditionsIconEl = document.createElement("img");
+  temperatureEl.textContent = `It is currently ${unitInF ? Math.round(fahrenheitFormula) : Math.round(celsiusFormula)} ${unit} in ${returnLocation(location)}`;
+  weatherDisplayEl.append(temperatureEl, conditionsIconEl);
+}
+
+function displayWeather(data, location) {
   // Displays weather and handles unit conversion
   const celsiusFormula = data.main.temp - 273.15;
   const fahrenheitFormula = ((data.main.temp - 273.15) * 9) / 5 + 32;
   const unit = isInF ? "°F" : "°C";
   toggleUnitBtn.textContent = `In ${unit}`;
-  weatherDisplayEl.textContent = `It is currently ${isInF ? Math.round(fahrenheitFormula) : Math.round(celsiusFormula)} ${unit} in ${returnLocation(location)}`;
+  createWeatherElements(fahrenheitFormula, celsiusFormula, unit);
   toggleLocationControls();
 }
 
@@ -185,7 +194,7 @@ async function fetchWeather(calledFromSavedLocation) {
   saveBtn.disabled = calledFromSavedLocation ? true : false;
 }
 
-async function handleWeatherData(location, calledFromSavedLocation) {
+async function handleWeatherResponse(location, calledFromSavedLocation) {
   if (calledFromSavedLocation) {
     currentLocation = {
       city: location.city,
@@ -214,6 +223,7 @@ async function handleWeatherData(location, calledFromSavedLocation) {
   }
 }
 
+  
 /* SAVED LOCATION FEATURE */
 
 function utilizeLocationBtns(
@@ -224,7 +234,7 @@ function utilizeLocationBtns(
 ) {
   // Assigns event listeners to buttons
   savedLocationBtn.addEventListener("click", () => {
-    handleWeatherData(location, true);
+    handleWeatherResponse(location, true);
   });
   removeSavedLocationBtn.addEventListener("click", (e) => {
     const removedLocationIdx = activeLocations.findIndex(
@@ -311,7 +321,7 @@ locationInputForm.addEventListener("submit", (e) => {
     country: countryInputEl.value.trim(),
   };
   clearInputs(cityInputEl, stateInputEl, countryInputEl);
-  handleWeatherData(currentLocation, false);
+  handleWeatherResponse(currentLocation, false);
 });
 
 toggleUnitBtn.addEventListener("click", () => {
