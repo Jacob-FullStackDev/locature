@@ -125,10 +125,12 @@ function toggleLocationControls() {
   }
 }
 
-function createWeatherElements(fahrenheitFormula, celsiusFormula, unit) {
+function createWeatherElements(fahrenheitFormula, celsiusFormula, unit, location) {
   const temperatureEl = document.createElement("h2");
-  const conditionsIconEl = document.createElement("img");
   temperatureEl.textContent = `It is currently ${unitInF ? Math.round(fahrenheitFormula) : Math.round(celsiusFormula)} ${unit} in ${returnLocation(location)}`;
+  const conditionsIconEl = document.createElement("img");
+  conditionsIconEl.src = `https://openweathermap.org/payload/api/media/file/${weatherData.weather[0].icon}.png`;
+  conditionsIconEl.alt = `${weatherData.weather[0].main}`
   weatherDisplayEl.append(temperatureEl, conditionsIconEl);
 }
 
@@ -136,9 +138,9 @@ function displayWeather(data, location) {
   // Displays weather and handles unit conversion
   const celsiusFormula = data.main.temp - 273.15;
   const fahrenheitFormula = ((data.main.temp - 273.15) * 9) / 5 + 32;
-  const unit = isInF ? "°F" : "°C";
+  const unit = unitInF ? "°F" : "°C";
   toggleUnitBtn.textContent = `In ${unit}`;
-  createWeatherElements(fahrenheitFormula, celsiusFormula, unit);
+  createWeatherElements(fahrenheitFormula, celsiusFormula, unit, location);
   toggleLocationControls();
 }
 
@@ -190,7 +192,7 @@ async function fetchWeather(calledFromSavedLocation) {
   } catch (e) {
     console.error(e);
   }
-  displayWeather(weatherData, currentLocation, unitInF);
+  displayWeather(weatherData, currentLocation);
   saveBtn.disabled = calledFromSavedLocation ? true : false;
 }
 
@@ -330,7 +332,7 @@ toggleUnitBtn.addEventListener("click", () => {
       "No weather data fetched yet, please enter a location to get it's weather data",
     );
   unitInF = !unitInF;
-  displayWeather(weatherData, currentLocation, unitInF);
+  displayWeather(weatherData, currentLocation);
 });
 
 saveBtn.addEventListener("click", () => {
