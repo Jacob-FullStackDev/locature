@@ -3,7 +3,6 @@
 const countryInputEl = document.getElementById("country");
 const cityInputEl = document.getElementById("city");
 const stateInputEl = document.getElementById("state");
-const weatherDisplayEl = document.getElementById("weather-display");
 const locationInputForm = document.getElementById("location-input");
 const toggleUnitBtn = document.getElementById("toggle-unit-btn");
 const saveBtn = document.getElementById("save-location-btn");
@@ -70,7 +69,7 @@ const activeLocations = localStorage["Active locations"]
   ? JSON.parse(localStorage["Active locations"])
   : [];
 
-  /* Create Saved Location Buttons from localStorage */
+/* Create Saved Location Buttons from localStorage */
 
 if (localStorage["Active locations"]) {
   for (
@@ -125,12 +124,20 @@ function toggleLocationControls() {
   }
 }
 
-function createWeatherElements(fahrenheitFormula, celsiusFormula, unit, location) {
-  const temperatureEl = document.createElement("h2");
-  temperatureEl.textContent = `It is currently ${unitInF ? Math.round(fahrenheitFormula) : Math.round(celsiusFormula)} ${unit} in ${returnLocation(location)}`;
-  const conditionsIconEl = document.createElement("img");
+function setWeatherElementAttributes(
+  fahrenheitFormula,
+  celsiusFormula,
+  unit,
+  location,
+) {
+  const conditionsIconEl = document.getElementById("weather-conditions");
   conditionsIconEl.src = `https://openweathermap.org/payload/api/media/file/${weatherData.weather[0].icon}.png`;
-  conditionsIconEl.alt = `${weatherData.weather[0].main}`
+  conditionsIconEl.alt = `${weatherData.weather[0].main}`;
+
+  const temperatureEl = document.getElementById("temperature");
+  temperatureEl.textContent = `It is currently ${unitInF ? Math.round(fahrenheitFormula) : Math.round(celsiusFormula)} ${unit} in ${returnLocation(location)}`;
+
+  const weatherDisplayEl = document.getElementById("weather-display");
   weatherDisplayEl.append(temperatureEl, conditionsIconEl);
 }
 
@@ -140,7 +147,12 @@ function displayWeather(location) {
   const fahrenheitFormula = ((weatherData.main.temp - 273.15) * 9) / 5 + 32;
   const unit = unitInF ? "°F" : "°C";
   toggleUnitBtn.textContent = `In ${unit}`;
-  createWeatherElements(fahrenheitFormula, celsiusFormula, unit, location);
+  setWeatherElementAttributes(
+    fahrenheitFormula,
+    celsiusFormula,
+    unit,
+    location,
+  );
   toggleLocationControls();
 }
 
@@ -225,7 +237,6 @@ async function handleWeatherResponse(location, calledFromSavedLocation) {
   }
 }
 
-  
 /* SAVED LOCATION FEATURE */
 
 function utilizeLocationBtns(
@@ -271,8 +282,8 @@ function time() {
   return {
     hour: Number(new Date().getHours()),
     minutes: Number(new Date().getMinutes()),
-    seconds: Number(new Date().getSeconds())
-}
+    seconds: Number(new Date().getSeconds()),
+  };
 }
 
 function setTimeOfDay() {
@@ -282,29 +293,32 @@ function setTimeOfDay() {
 }
 
 function setHoursUntilDayOrNight() {
-  const currHour = time().hour
-  console.log(currHour)
-    const timeOfDay = setTimeOfDay();
-  if (timeOfDay === "day" && currHour < 18) return 17 - currHour;  
+  const currHour = time().hour;
+  console.log(currHour);
+  const timeOfDay = setTimeOfDay();
+  if (timeOfDay === "day" && currHour < 18) return 17 - currHour;
   if (timeOfDay === "night" && currHour > 17) return 29 - currHour;
   if (timeOfDay === "night" && currHour < 6) return 5 - currHour;
-  else console.log('Incorrectly reached in setHoursUntilDayOrNightFunction')
-    }
+  else console.log("Incorrectly reached in setHoursUntilDayOrNightFunction");
+}
 
 function calculateDurationToDayOrNight() {
   const currTime = time();
   const hoursUntilDayOrNight = setHoursUntilDayOrNight();
-  console.log(hoursUntilDayOrNight)
-  const minutesUntilDayOrNight = 59 - currTime.minutes
-  const secondsUntilDayOrNight = 60 - currTime.seconds
-  const finalDuration = hoursUntilDayOrNight * 3_600_000 + minutesUntilDayOrNight * 60_000 + secondsUntilDayOrNight * 1_000
+  console.log(hoursUntilDayOrNight);
+  const minutesUntilDayOrNight = 59 - currTime.minutes;
+  const secondsUntilDayOrNight = 60 - currTime.seconds;
+  const finalDuration =
+    hoursUntilDayOrNight * 3_600_000 +
+    minutesUntilDayOrNight * 60_000 +
+    secondsUntilDayOrNight * 1_000;
   return finalDuration;
 }
-  
+
 function updateElementsBasedOnTimeOfDay() {
   const timeOfDay = setTimeOfDay();
-  if (timeOfDay === 'night') toggleClasses(document.body, 'night', 'day')
-  else toggleClasses(document.body, 'day', 'night')
+  if (timeOfDay === "night") toggleClasses(document.body, "night", "day");
+  else toggleClasses(document.body, "day", "night");
 }
 
 function setTimerUntilDayOrNight() {
@@ -314,7 +328,6 @@ function setTimerUntilDayOrNight() {
   setTimeout(setTimerUntilDayOrNight, testDuration);
 }
 setTimerUntilDayOrNight();
-
 
 /* EVENT LISTENERS */
 
