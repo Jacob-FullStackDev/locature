@@ -10,27 +10,30 @@
   <body>
     <form id="location-input">
       <div>
-        <label for="city">Input city</label>
+        <label for="city">Input city name (i.e., Denver)</label>
         <input type="text" name="city" id="city" required />
       </div>
       <div>
-        <label for="state">Input state</label>
+        <label for="state">Input (optional) state name (i.e., Colorado)</label>
         <input type="text" name="state" id="state" />
       </div>
       <div>
-        <label for="country">Input country</label>
+        <label for="country">Input country code (i.e., US)</label>
         <input type="text" name="country" id="country" required />
       </div>
       <button id="fetch-weather-btn" name="fetch-weather-btn" type="submit">
         Fetch weather
       </button>
     </form>
-    <section id="weather-container">
+    <main id="weather-container">
       <button id="toggle-unit-btn" class="hidden">In fahrenheit</button>
       <button id="save-location-btn" class="hidden">Save location</button>
-      <header id="weather-display"></header>
+      <section id="weather-display">
+      <p id="temperature"></p>
+      <img id="weather-conditions"/>
+      </section>
       <section id="saved-locations-btns-container"></section>
       <section id="day-night-container"></section>
-    </section>
+    </main>
   </body>
 </html>
