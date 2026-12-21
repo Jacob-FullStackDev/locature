@@ -307,12 +307,11 @@ function updateElementsBasedOnTimeOfDay() {
   else toggleClasses(document.body, 'day', 'night')
 }
 
-let timer;
 function setTimerUntilDayOrNight() {
   updateElementsBasedOnTimeOfDay();
   const testDuration = calculateDurationToDayOrNight();
   console.log(testDuration); // Converted to minutes
-  timer = setTimeout(setTimerUntilDayOrNight, testDuration);
+  setTimeout(setTimerUntilDayOrNight, testDuration);
 }
 setTimerUntilDayOrNight();
 
