@@ -223,7 +223,6 @@ async function handleWeatherResponse(location, calledFromSavedLocation) {
       state: location.state,
       country: location.country,
     };
-
 handleDisplayWeather(location, calledFromSavedLocation);
   } else if (!calledFromSavedLocation) {
     let comparisonLocation;
@@ -235,14 +234,14 @@ handleDisplayWeather(location, calledFromSavedLocation);
             const isValidLocation = await validateLocation(
               comparisonLocation,
               location,
-            );
+    );
     if (isValidLocation) {
       activeLocation = {
         city: comparisonLocation.name,
         state: comparisonLocation.state,
         country: comparisonLocation.country,
       };
-handleDisplayWeather(location, calledFromSavedLocation);
+handleDisplayWeather(activeLocation, calledFromSavedLocation);
     } else {
       console.error(
         `There is no ${location.city} within ${location.state}. Please either enter the correct state (not a state code, i.e. enter Colorado instead of CO) or don't enter a state.`,
