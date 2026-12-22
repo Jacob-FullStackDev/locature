@@ -192,7 +192,7 @@ async function validateLocation(comparisonLocation, location) {
 
 /* FETCH WEATHER DATA */
 
-async function fetchWeather(calledFromSavedLocation) {
+async function fetchWeather() {
   try {
     const response = await fetch(
       `https://api.openweathermap.org/data/2.5/weather?q=${currentLocation.city},${currentLocation.state},${currentLocation.country}&appid=f604db20a39eb25fb77c35625cd7a41c`,
@@ -204,7 +204,11 @@ async function fetchWeather(calledFromSavedLocation) {
   } catch (e) {
     console.error(e);
   }
-  displayWeather(currentLocation);
+}
+
+async function handleDisplayWeather(location, calledFromSavedLocation) {
+  await fetchWeather();
+  displayWeather(location);
   saveBtn.disabled = calledFromSavedLocation ? true : false;
 }
 
@@ -215,7 +219,8 @@ async function handleWeatherResponse(location, calledFromSavedLocation) {
       state: location.state,
       country: location.country,
     };
-    return fetchWeather(true);
+
+handleDisplayWeather(location, calledFromSavedLocation);
   } else if (!calledFromSavedLocation) {
     const comparisonLocation = await fetchLocation(location);
     const isValidLocation = await validateLocation(
@@ -228,7 +233,7 @@ async function handleWeatherResponse(location, calledFromSavedLocation) {
         state: comparisonLocation.state,
         country: comparisonLocation.country,
       };
-      return fetchWeather(false);
+handleDisplayWeather(location, calledFromSavedLocation);
     } else {
       console.error(
         `There is no ${location.city} within ${location.state}. Please either enter the correct state (not a state code, i.e. enter Colorado instead of CO) or don't enter a state.`,
