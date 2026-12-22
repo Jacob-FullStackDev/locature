@@ -207,9 +207,13 @@ async function fetchWeather() {
 }
 
 async function handleDisplayWeather(location, calledFromSavedLocation) {
-  await fetchWeather();
+  try {
+    await fetchWeather();
   displayWeather(location);
   saveBtn.disabled = calledFromSavedLocation ? true : false;
+  } catch (e) {
+    console.error(e)
+  }
 }
 
 async function handleWeatherResponse(location, calledFromSavedLocation) {
@@ -222,11 +226,16 @@ async function handleWeatherResponse(location, calledFromSavedLocation) {
 
 handleDisplayWeather(location, calledFromSavedLocation);
   } else if (!calledFromSavedLocation) {
-    const comparisonLocation = await fetchLocation(location);
-    const isValidLocation = await validateLocation(
-      comparisonLocation,
-      location,
-    );
+    let comparisonLocation;
+    try {
+    comparisonLocation = await fetchLocation(location);
+    } catch (e) {
+    console.error(e)
+    }
+            const isValidLocation = await validateLocation(
+              comparisonLocation,
+              location,
+            );
     if (isValidLocation) {
       currentLocation = {
         city: comparisonLocation.name,
