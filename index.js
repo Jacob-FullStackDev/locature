@@ -16,7 +16,7 @@ const dayNightContainer = document.getElementById("day-night-container"); // Cha
 let unitInF = true;
 let weatherData = null;
 let localStorageSupported = true;
-let currentLocation = {
+let activeLocation = {
   city: "",
   state: "",
   country: "",
@@ -195,7 +195,7 @@ async function validateLocation(comparisonLocation, location) {
 async function fetchWeather() {
   try {
     const response = await fetch(
-      `https://api.openweathermap.org/data/2.5/weather?q=${currentLocation.city},${currentLocation.state},${currentLocation.country}&appid=f604db20a39eb25fb77c35625cd7a41c`,
+      `https://api.openweathermap.org/data/2.5/weather?q=${activeLocation.city},${activeLocation.state},${activeLocation.country}&appid=f604db20a39eb25fb77c35625cd7a41c`,
     );
     if (!response.ok) {
       throw new Error(`Couldn't get weather data (HTTP ${response.status})`);
@@ -218,7 +218,7 @@ async function handleDisplayWeather(location, calledFromSavedLocation) {
 
 async function handleWeatherResponse(location, calledFromSavedLocation) {
   if (calledFromSavedLocation) {
-    currentLocation = {
+    activeLocation = {
       city: location.city,
       state: location.state,
       country: location.country,
@@ -237,7 +237,7 @@ handleDisplayWeather(location, calledFromSavedLocation);
               location,
             );
     if (isValidLocation) {
-      currentLocation = {
+      activeLocation = {
         city: comparisonLocation.name,
         state: comparisonLocation.state,
         country: comparisonLocation.country,
@@ -347,13 +347,13 @@ setTimerUntilDayOrNight();
 
 locationInputForm.addEventListener("submit", (e) => {
   e.preventDefault();
-  currentLocation = {
+  activeLocation = {
     city: cityInputEl.value.trim(),
     state: stateInputEl.value.trim(),
     country: countryInputEl.value.trim(),
   };
   clearInputs(cityInputEl, stateInputEl, countryInputEl);
-  handleWeatherResponse(currentLocation, false);
+  handleWeatherResponse(activeLocation, false);
 });
 
 toggleUnitBtn.addEventListener("click", () => {
@@ -362,15 +362,15 @@ toggleUnitBtn.addEventListener("click", () => {
       "No weather data fetched yet, please enter a location to get it's weather data",
     );
   unitInF = !unitInF;
-  displayWeather(currentLocation);
+  displayWeather(activeLocation);
 });
 
 saveBtn.addEventListener("click", () => {
   saveBtn.disabled = true;
   // Checks if location has been added
-  if (!document.getElementById(`${returnLocation(currentLocation)}`)) {
-    createLocationBtns(currentLocation);
-    saveLocationToLocalStorage(currentLocation);
+  if (!document.getElementById(`${returnLocation(activeLocation)}`)) {
+    createLocationBtns(activeLocation);
+    saveLocationToLocalStorage(activeLocation);
   } else {
     console.warn("Location already added");
   }
