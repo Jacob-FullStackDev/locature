@@ -1,16 +1,4 @@
-/* HTML ELEMENT SELECTORS */
-
-const countryInputEl = document.getElementById("country");
-const cityInputEl = document.getElementById("city");
-const stateInputEl = document.getElementById("state");
-const locationInputForm = document.getElementById("location-input");
-const toggleUnitBtn = document.getElementById("toggle-unit-btn");
-const saveBtn = document.getElementById("save-location-btn");
-const savedLocationsEl = document.getElementById(
-  "saved-locations-btns-container",
-); // Locations container
-const dayNightContainer = document.getElementById("day-night-container"); // Changes color based on if it's day or night
-
+'use strict';
 /* INITIAL GLOBAL STATE */
 
 let unitInF = true;
@@ -141,12 +129,14 @@ function setWeatherElementAttributes(
   weatherDisplayEl.append(temperatureEl, conditionsIconEl);
 }
 
-function displayWeather(location) {
+function displayWeather(location, unit) {
   // Displays weather and handles unit conversion
-  const celsiusFormula = weatherData.main.temp - 273.15;
-  const fahrenheitFormula = ((weatherData.main.temp - 273.15) * 9) / 5 + 32;
-  const unit = unitInF ? "°F" : "°C";
-  toggleUnitBtn.textContent = `In ${unit}`;
+  let kelvinToUnitFormula;
+  if (unit === 'c') {
+  kelvinToUnitFormula = weatherData.main.temp - 273.15;
+  } else {
+  kelvinToUnitFormula = ((weatherData.main.temp - 273.15) * 9) / 5 + 32;
+  }
   setWeatherElementAttributes(
     fahrenheitFormula,
     celsiusFormula,
@@ -273,6 +263,9 @@ function utilizeLocationBtns(
 }
 
 function createLocationBtns(location) {
+  const savedLocationsEl = document.getElementById(
+    "saved-locations-btns-container",
+  );
   const savedLocationContainerEl = document.createElement("div");
   const savedLocationBtn = document.createElement("button");
   savedLocationContainerEl.id = returnLocation(location);
@@ -307,7 +300,6 @@ function setTimeOfDay() {
 
 function setHoursUntilDayOrNight() {
   const currHour = time().hour;
-  console.log(currHour);
   const timeOfDay = setTimeOfDay();
   if (timeOfDay === "day" && currHour < 18) return 17 - currHour;
   if (timeOfDay === "night" && currHour > 17) return 29 - currHour;
@@ -318,7 +310,6 @@ function setHoursUntilDayOrNight() {
 function calculateDurationToDayOrNight() {
   const currTime = time();
   const hoursUntilDayOrNight = setHoursUntilDayOrNight();
-  console.log(hoursUntilDayOrNight);
   const minutesUntilDayOrNight = 59 - currTime.minutes;
   const secondsUntilDayOrNight = 60 - currTime.seconds;
   const finalDuration =
@@ -336,25 +327,34 @@ function updateElementsBasedOnTimeOfDay() {
 
 function setTimerUntilDayOrNight() {
   updateElementsBasedOnTimeOfDay();
-  const testDuration = calculateDurationToDayOrNight();
-  console.log(testDuration); // Converted to minutes
-  setTimeout(setTimerUntilDayOrNight, testDuration);
+  const duration = calculateDurationToDayOrNight();
+  console.log(duration / 60000); // converted to minutes
+  setTimeout(setTimerUntilDayOrNight, duration);
 }
 setTimerUntilDayOrNight();
 
 /* EVENT LISTENERS */
 
+const locationInputForm = document.getElementById("location-input");
 locationInputForm.addEventListener("submit", (e) => {
   e.preventDefault();
+  const cityInputElValue = document.getElementById("city").value;
+  const stateInputElValue = document.getElementById("state").value;
+  const countryInputElValue = document.getElementById("country").value;
   activeLocation = {
-    city: cityInputEl.value.trim(),
-    state: stateInputEl.value.trim(),
-    country: countryInputEl.value.trim(),
+    city: cityInputElValue.trim(),
+    state: stateInputElValue.trim(),
+    country: countryInputElValue.trim(),
   };
-  clearInputs(cityInputEl, stateInputEl, countryInputEl);
+  clearInputs(cityInputElValue, stateInputElValue, countryInputElValue);
   handleWeatherResponse(activeLocation, false);
 });
 
+const toggleCelciusBtn = document.getElementById("toggle-unit-c");
+const toggleFahrenheitBtn = document.getElementById("toggle-unit-f");
+function toggleUnit(unit) {
+
+}
 toggleUnitBtn.addEventListener("click", () => {
   if (toggleUnitBtn.classList.contains("hidden"))
     return console.error(
@@ -364,6 +364,7 @@ toggleUnitBtn.addEventListener("click", () => {
   displayWeather(activeLocation);
 });
 
+const saveBtn = document.getElementById("save-location-btn");
 saveBtn.addEventListener("click", () => {
   saveBtn.disabled = true;
   // Checks if location has been added
