@@ -355,15 +355,14 @@ const toggleFahrenheitBtn = document.getElementById("toggle-unit-f");
 function toggleUnit(unit) {
 
 }
-toggleUnitBtn.addEventListener("click", () => {
-  if (toggleUnitBtn.classList.contains("hidden"))
-    return console.error(
-      "No weather data fetched yet, please enter a location to get it's weather data",
-    );
-  unitInF = !unitInF;
-  displayWeather(activeLocation);
-});
-
+// toggleUnitBtn.addEventListener("click", () => {
+//   if (toggleUnitBtn.classList.contains("hidden"))
+//     return console.error(
+//       "No weather data fetched yet, please enter a location to get it's weather data",
+//     );
+//   unitInF = !unitInF;
+//   displayWeather(activeLocation);
+// });
 const saveBtn = document.getElementById("save-location-btn");
 saveBtn.addEventListener("click", () => {
   saveBtn.disabled = true;
