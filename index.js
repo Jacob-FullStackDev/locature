@@ -12,9 +12,8 @@ let activeLocation = {
 /* HELPER FUNCTIONS */
 
 function clearInputs(...inputEls) {
-  inputEls.forEach((input) => {
-    console.log(input)
-    input.value = "";
+  inputEls.forEach((inputEl) => {
+    inputEl.value = "";
   });
 }
 
