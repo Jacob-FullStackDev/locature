@@ -111,7 +111,7 @@ weatherContainerEl.classList.remove("hidden");
   }
 }
 
-function setWeatherElementAttributes(unit, formula) {
+function setWeatherElementAttributes(location, unit, formula) {
   const conditionsIconEl = document.getElementById("weather-conditions");
   conditionsIconEl.src = `https://openweathermap.org/payload/api/media/file/${weatherData.weather[0].icon}.png`;
   conditionsIconEl.alt = `${weatherData.weather[0].main}`;
@@ -121,7 +121,7 @@ function setWeatherElementAttributes(unit, formula) {
   weatherDisplayEl.append(temperatureEl, conditionsIconEl);
 }
 
-function displayWeather(unit) {
+function displayWeather(location, unit) {
   // Displays weather and handles unit conversion
   let kelvinToUnitFormula;
   if (unit === 'C') {
@@ -129,7 +129,7 @@ function displayWeather(unit) {
   } else {
   kelvinToUnitFormula = ((weatherData.main.temp - 273.15) * 9) / 5 + 32;
   }
-  setWeatherElementAttributes(unit, kelvinToUnitFormula);
+  setWeatherElementAttributes(location, unit, kelvinToUnitFormula);
   toggleLocationControls();
 }
 
@@ -185,8 +185,8 @@ async function fetchWeather() {
 
 async function handleDisplayWeather(location, calledFromSavedLocation) {
   try {
-    await fetchWeather();
-  displayWeather(location);
+  await fetchWeather();
+  displayWeather(location, 'F');
   saveBtn.disabled = calledFromSavedLocation ? true : false;
   } catch (e) {
     console.error(e)
@@ -347,7 +347,7 @@ toggleFahrenheitBtn.addEventListener("click", () => {
     return console.error(
       "No weather data fetched yet, please enter a location to get it's weather data",
     );
-  displayWeather(activeLocation);
+  displayWeather(activeLocation, 'F');
 });
 
 const saveBtn = document.getElementById("save-location-btn");
