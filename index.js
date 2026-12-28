@@ -120,14 +120,16 @@ function setWeatherElementAttributes(location, unit, formula) {
   weatherDisplayEl.append(temperatureEl, conditionsIconEl);
 }
 
-function displayWeather(location, unit) {
-  // Displays weather and handles unit conversion
-  let kelvinToUnitFormula;
-  if (unit === 'C') {
-  kelvinToUnitFormula = weatherData.main.temp - 273.15;
+function setFormula(unit) {
+  if (unit === "C") {
+    return weatherData.main.temp - 273.15;
   } else {
-  kelvinToUnitFormula = ((weatherData.main.temp - 273.15) * 9) / 5 + 32;
+    return ((weatherData.main.temp - 273.15) * 9) / 5 + 32;
   }
+}
+
+function displayWeather(location, unit) {
+  const kelvinToUnitFormula = setFormula(unit)
   setWeatherElementAttributes(location, unit, kelvinToUnitFormula);
   toggleLocationControls();
 }
@@ -338,9 +340,7 @@ locationInputForm.addEventListener("submit", (e) => {
 
 const toggleCelciusBtn = document.getElementById("toggle-unit-c");
 const toggleFahrenheitBtn = document.getElementById("toggle-unit-f");
-function toggleUnit(unit) {
 
-}
 toggleFahrenheitBtn.addEventListener("click", () => {
   if (toggleFahrenheitBtn.classList.contains("hidden"))
     return console.error(
