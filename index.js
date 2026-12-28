@@ -1,7 +1,6 @@
 'use strict';
 /* INITIAL GLOBAL STATE */
 
-let unitInF = true;
 let weatherData = null;
 let localStorageSupported = true;
 let activeLocation = {
@@ -103,46 +102,33 @@ function saveLocationToLocalStorage(location) {
 
 function toggleLocationControls() {
   // Makes toggle unit and save location buttons available after inital fetch
+  const weatherContainerEl = document.getElementById("weather-container");
   if (
-    toggleUnitBtn.classList.contains("hidden") ||
-    saveBtn.classList.contains("hidden")
+    weatherContainerEl.classList.contains("hidden")
   ) {
-    toggleUnitBtn.classList.remove("hidden");
-    saveBtn.classList.remove("hidden");
+weatherContainerEl.classList.remove("hidden");
   }
 }
 
-function setWeatherElementAttributes(
-  fahrenheitFormula,
-  celsiusFormula,
-  unit,
-  location,
-) {
+function setWeatherElementAttributes(unit, formula) {
   const conditionsIconEl = document.getElementById("weather-conditions");
   conditionsIconEl.src = `https://openweathermap.org/payload/api/media/file/${weatherData.weather[0].icon}.png`;
   conditionsIconEl.alt = `${weatherData.weather[0].main}`;
-
   const temperatureEl = document.getElementById("temperature");
-  temperatureEl.textContent = `It is currently ${unitInF ? Math.round(fahrenheitFormula) : Math.round(celsiusFormula)} ${unit} in ${returnLocation(location)}`;
-
+  temperatureEl.textContent = `It is currently ${Math.round(formula)} °${unit} in ${returnLocation(location)}`;
   const weatherDisplayEl = document.getElementById("weather-display");
   weatherDisplayEl.append(temperatureEl, conditionsIconEl);
 }
 
-function displayWeather(location, unit) {
+function displayWeather(unit) {
   // Displays weather and handles unit conversion
   let kelvinToUnitFormula;
-  if (unit === 'c') {
+  if (unit === 'C') {
   kelvinToUnitFormula = weatherData.main.temp - 273.15;
   } else {
   kelvinToUnitFormula = ((weatherData.main.temp - 273.15) * 9) / 5 + 32;
   }
-  setWeatherElementAttributes(
-    fahrenheitFormula,
-    celsiusFormula,
-    unit,
-    location,
-  );
+  setWeatherElementAttributes(unit, kelvinToUnitFormula);
   toggleLocationControls();
 }
 
@@ -355,14 +341,14 @@ const toggleFahrenheitBtn = document.getElementById("toggle-unit-f");
 function toggleUnit(unit) {
 
 }
-// toggleUnitBtn.addEventListener("click", () => {
-//   if (toggleUnitBtn.classList.contains("hidden"))
-//     return console.error(
-//       "No weather data fetched yet, please enter a location to get it's weather data",
-//     );
-//   unitInF = !unitInF;
-//   displayWeather(activeLocation);
-// });
+toggleFahrenheitBtn.addEventListener("click", () => {
+  if (toggleFahrenheitBtn.classList.contains("hidden"))
+    return console.error(
+      "No weather data fetched yet, please enter a location to get it's weather data",
+    );
+  displayWeather(activeLocation);
+});
+
 const saveBtn = document.getElementById("save-location-btn");
 saveBtn.addEventListener("click", () => {
   saveBtn.disabled = true;
