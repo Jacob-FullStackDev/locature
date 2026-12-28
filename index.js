@@ -13,6 +13,7 @@ let activeLocation = {
 
 function clearInputs(...inputEls) {
   inputEls.forEach((input) => {
+    console.log(input)
     input.value = "";
   });
 }
@@ -324,15 +325,15 @@ setTimerUntilDayOrNight();
 const locationInputForm = document.getElementById("location-input");
 locationInputForm.addEventListener("submit", (e) => {
   e.preventDefault();
-  const cityInputElValue = document.getElementById("city").value;
-  const stateInputElValue = document.getElementById("state").value;
-  const countryInputElValue = document.getElementById("country").value;
+  const cityInputEl = document.getElementById("city");
+  const stateInputEl = document.getElementById("state");
+  const countryInputEl = document.getElementById("country");
   activeLocation = {
-    city: cityInputElValue.trim(),
-    state: stateInputElValue.trim(),
-    country: countryInputElValue.trim(),
+    city: cityInputEl.value.trim(),
+    state: stateInputEl.value.trim(),
+    country: countryInputEl.value.trim(),
   };
-  clearInputs(cityInputElValue, stateInputElValue, countryInputElValue);
+  clearInputs(cityInputEl, stateInputEl, countryInputEl);
   handleWeatherResponse(activeLocation, false);
 });
 
