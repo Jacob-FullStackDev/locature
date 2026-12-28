@@ -355,6 +355,7 @@ toggleFahrenheitBtn.addEventListener("click", () => {
       "No weather data fetched yet, please enter a location to get it's weather data",
     );
   displayWeather(activeLocation, 'F');
+  if (localStorage.getItem('temperatureUnit') !== 'F') localStorage.setItem('temperatureUnit', 'F')
 });
 
 const toggleCelciusBtn = document.getElementById("toggle-unit-c");
@@ -363,6 +364,8 @@ if (toggleCelciusBtn.classList.contains('hidden')) return console.error(
   "No weather data fetched yet, please enter a location to get it's weather data",
   );
   displayWeather(activeLocation, 'C')
+  if (localStorage.getItem('temperatureUnit') !== "C")
+    localStorage.setItem("temperatureUnit", "C");
 })
 
 const saveBtn = document.getElementById("save-location-btn");
