@@ -317,15 +317,6 @@ if (localStorage["savedLocations"]) {
   }
 }
 
-/* Store Temperature Unit in localStorage */
-
-function setTemperatureUnit(unit) {
-  const key = "temperatureUnit";
-  if (localStorage.getItem(key) === null) return localStorage.setItem(key, "F"); // Sets initial value
-  if (unit === "C") localStorage.setItem(key, "C");
-  else localStorage.setItem(key, "F");
-}
-
 /* TIME OF DAY FEATURE */
 
 function time() {
