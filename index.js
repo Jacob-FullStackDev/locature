@@ -198,7 +198,7 @@ async function handleDisplayWeather(location, calledFromSavedLocation) {
   try {
     await fetchWeather();
     const temperatureUnit = localStorage.getItem('temperatureUnit') || 'F'
-  displayWeather(location, temperatureUnit);
+    displayWeather(location, temperatureUnit);   
   saveBtn.disabled = calledFromSavedLocation ? true : false;
   } catch (e) {
     console.error(e)

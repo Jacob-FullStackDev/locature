@@ -10,11 +10,11 @@
   <body>
     <form id="location-input">
       <div>
-        <label for="city">Input city name (i.e., Denver)</label>
+        <label for="city">Input city name (i.e., Phoenix)</label>
         <input type="text" name="city" id="city" required />
       </div>
       <div>
-        <label for="state">Input (optional) state name (i.e., Colorado)</label>
+        <label for="state">Input (optional) state name (i.e., Arizona)</label>
         <input type="text" name="state" id="state" />
       </div>
       <div>
@@ -26,8 +26,11 @@
       </button>
     </form>
     <main id="weather-container" class="hidden">
+      <div>
       <button id="toggle-unit-f">°F</button>
+      <p>|</p>
       <button id="toggle-unit-c">°C</button>
+      </div>
       <button id="save-location-btn">Save location</button>
       <section id="weather-display">
       <p id="temperature"></p>
