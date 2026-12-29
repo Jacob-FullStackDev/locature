@@ -52,19 +52,15 @@ if (!storageAvailable()) {
   );
 }
 
-const savedLocations = localStorage["Active locations"]
-  ? JSON.parse(localStorage["Active locations"])
+const savedLocations = localStorage["savedLocations"]
+  ? JSON.parse(localStorage["savedLocations"])
   : [];
 
 /* Create Saved Location Buttons from localStorage */
 
-if (localStorage["Active locations"]) {
-  for (
-    let i = 0;
-    i < JSON.parse(localStorage["Active locations"]).length;
-    i++
-  ) {
-    const savedLocation = JSON.parse(localStorage["Active locations"])[i];
+if (localStorage["savedLocations"]) {
+  for (let i = 0; i < JSON.parse(localStorage["savedLocations"]).length; i++) {
+    const savedLocation = JSON.parse(localStorage["savedLocations"])[i];
     createLocationBtns(savedLocation);
   }
 }
@@ -75,7 +71,7 @@ function saveLocationToLocalStorage(location) {
   if (localStorageSupported) {
     try {
       savedLocations.push({ ...location });
-      localStorage.setItem("Active locations", JSON.stringify(savedLocations));
+      localStorage.setItem("savedLocations", JSON.stringify(savedLocations));
     } catch (err) {
       if (
         err.name === "QuotaExceededError" ||
@@ -256,7 +252,7 @@ function utilizeLocationBtns(
       ({ id }) => id === e.target.parentElement.id,
     );
     savedLocations.splice(removedLocationIdx, 1);
-    localStorage.setItem("Active locations", JSON.stringify(savedLocations));
+    localStorage.setItem("savedLocations", JSON.stringify(savedLocations));
     locationContainerEl.remove();
   });
 }
