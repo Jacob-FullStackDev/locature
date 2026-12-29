@@ -1,4 +1,4 @@
-'use strict';
+"use strict";
 /* INITIAL GLOBAL STATE */
 
 let weatherData = null;
@@ -26,7 +26,7 @@ function returnLocation(location) {
   return `${location.city}, ${location.state}, ${location.country}`;
 }
 
-/* LOCAL STORAGE FEATURE */
+/* INITIALIZE LOCAL STORAGE */
 
 function storageAvailable() {
   try {
@@ -51,21 +51,6 @@ if (!storageAvailable()) {
     "Local storage is unsupported, saved locations will be cleared after you exit or reload the page",
   );
 }
-
-const savedLocations = localStorage["savedLocations"]
-  ? JSON.parse(localStorage["savedLocations"])
-  : [];
-
-/* Create Saved Location Buttons from localStorage */
-
-if (localStorage["savedLocations"]) {
-  for (let i = 0; i < JSON.parse(localStorage["savedLocations"]).length; i++) {
-    const savedLocation = JSON.parse(localStorage["savedLocations"])[i];
-    createLocationBtns(savedLocation);
-  }
-}
-
-/* Save Location to localStorage */
 
 function saveLocationToLocalStorage(location) {
   if (localStorageSupported) {
@@ -92,16 +77,6 @@ function saveLocationToLocalStorage(location) {
     );
 }
 
-/* Store Unit in localStorage */
-
-function setTemperatureUnit(unit) {
-  const key = 'temperatureUnit'
-  if (localStorage.getItem(key) === null) return localStorage.setItem(key, 'F'); // Sets initial value  
-  if (unit === 'C') localStorage.setItem(key, 'C')
-  else localStorage.setItem(key, 'F')
-}
-
-
 /* WEATHER DATA FEATURE */
 
 /* Weather Data Feature Helper Functions */
@@ -109,10 +84,8 @@ function setTemperatureUnit(unit) {
 function toggleLocationControls() {
   // Makes toggle unit and save location buttons available after inital fetch
   const weatherContainerEl = document.getElementById("weather-container");
-  if (
-    weatherContainerEl.classList.contains("hidden")
-  ) {
-weatherContainerEl.classList.remove("hidden");
+  if (weatherContainerEl.classList.contains("hidden")) {
+    weatherContainerEl.classList.remove("hidden");
   }
 }
 
@@ -135,7 +108,7 @@ function setFormula(unit) {
 }
 
 function displayWeather(location, unit) {
-  const kelvinToUnitFormula = setFormula(unit)
+  const kelvinToUnitFormula = setFormula(unit);
   setWeatherElementAttributes(location, unit, kelvinToUnitFormula);
   toggleLocationControls();
 }
@@ -193,11 +166,11 @@ async function fetchWeather() {
 async function handleDisplayWeather(location, calledFromSavedLocation) {
   try {
     await fetchWeather();
-    const temperatureUnit = localStorage.getItem('temperatureUnit') || 'F'
-    displayWeather(location, temperatureUnit);   
-  saveBtn.disabled = calledFromSavedLocation ? true : false;
+    const temperatureUnit = localStorage.getItem("temperatureUnit") || "F";
+    displayWeather(location, temperatureUnit);
+    saveBtn.disabled = calledFromSavedLocation ? true : false;
   } catch (e) {
-    console.error(e)
+    console.error(e);
   }
 }
 
@@ -208,17 +181,17 @@ async function handleWeatherResponse(location, calledFromSavedLocation) {
       state: location.state,
       country: location.country,
     };
-handleDisplayWeather(location, calledFromSavedLocation);
+    handleDisplayWeather(location, calledFromSavedLocation);
   } else if (!calledFromSavedLocation) {
     let comparisonLocation;
     try {
-    comparisonLocation = await fetchLocation(location);
+      comparisonLocation = await fetchLocation(location);
     } catch (e) {
-    console.error(e)
+      console.error(e);
     }
-            const isValidLocation = await validateLocation(
-              comparisonLocation,
-              location,
+    const isValidLocation = await validateLocation(
+      comparisonLocation,
+      location,
     );
     if (isValidLocation) {
       activeLocation = {
@@ -226,7 +199,7 @@ handleDisplayWeather(location, calledFromSavedLocation);
         state: comparisonLocation.state,
         country: comparisonLocation.country,
       };
-handleDisplayWeather(activeLocation, calledFromSavedLocation);
+      handleDisplayWeather(activeLocation, calledFromSavedLocation);
     } else {
       console.error(
         `There is no ${location.city} within ${location.state}. Please either enter the correct state (not a state code, i.e. enter Colorado instead of CO) or don't enter a state.`,
@@ -234,6 +207,45 @@ handleDisplayWeather(activeLocation, calledFromSavedLocation);
     }
   }
 }
+
+/* Weather Data Event Listeners */
+
+const locationInputForm = document.getElementById("location-input");
+locationInputForm.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const cityInputEl = document.getElementById("city");
+  const stateInputEl = document.getElementById("state");
+  const countryInputEl = document.getElementById("country");
+  activeLocation = {
+    city: cityInputEl.value.trim(),
+    state: stateInputEl.value.trim(),
+    country: countryInputEl.value.trim(),
+  };
+  clearInputs(cityInputEl, stateInputEl, countryInputEl);
+  handleWeatherResponse(activeLocation, false);
+});
+
+const toggleFahrenheitBtn = document.getElementById("toggle-unit-f");
+toggleFahrenheitBtn.addEventListener("click", () => {
+  if (toggleFahrenheitBtn.classList.contains("hidden"))
+    return console.error(
+      "No weather data fetched yet, please enter a location to get it's weather data",
+    );
+  displayWeather(activeLocation, "F");
+  if (localStorage.getItem("temperatureUnit") !== "F")
+    localStorage.setItem("temperatureUnit", "F");
+});
+
+const toggleCelciusBtn = document.getElementById("toggle-unit-c");
+toggleCelciusBtn.addEventListener("click", () => {
+  if (toggleCelciusBtn.classList.contains("hidden"))
+    return console.error(
+      "No weather data fetched yet, please enter a location to get it's weather data",
+    );
+  displayWeather(activeLocation, "C");
+  if (localStorage.getItem("temperatureUnit") !== "C")
+    localStorage.setItem("temperatureUnit", "C");
+});
 
 /* SAVED LOCATION FEATURE */
 
@@ -275,6 +287,28 @@ function createLocationBtns(location) {
     savedLocationContainerEl,
     location,
   );
+}
+
+/* Create Saved Location Buttons from localStorage */
+
+const savedLocations = localStorage["savedLocations"]
+  ? JSON.parse(localStorage["savedLocations"])
+  : [];
+
+if (localStorage["savedLocations"]) {
+  for (let i = 0; i < JSON.parse(localStorage["savedLocations"]).length; i++) {
+    const savedLocation = JSON.parse(localStorage["savedLocations"])[i];
+    createLocationBtns(savedLocation);
+  }
+}
+
+/* Store Temperature Unit in localStorage */
+
+function setTemperatureUnit(unit) {
+  const key = "temperatureUnit";
+  if (localStorage.getItem(key) === null) return localStorage.setItem(key, "F"); // Sets initial value
+  if (unit === "C") localStorage.setItem(key, "C");
+  else localStorage.setItem(key, "F");
 }
 
 /* TIME OF DAY FEATURE */
@@ -327,43 +361,6 @@ function setTimerUntilDayOrNight() {
   setTimeout(setTimerUntilDayOrNight, duration);
 }
 setTimerUntilDayOrNight();
-
-/* EVENT LISTENERS */
-
-const locationInputForm = document.getElementById("location-input");
-locationInputForm.addEventListener("submit", (e) => {
-  e.preventDefault();
-  const cityInputEl = document.getElementById("city");
-  const stateInputEl = document.getElementById("state");
-  const countryInputEl = document.getElementById("country");
-  activeLocation = {
-    city: cityInputEl.value.trim(),
-    state: stateInputEl.value.trim(),
-    country: countryInputEl.value.trim(),
-  };
-  clearInputs(cityInputEl, stateInputEl, countryInputEl);
-  handleWeatherResponse(activeLocation, false);
-});
-
-const toggleFahrenheitBtn = document.getElementById("toggle-unit-f");
-toggleFahrenheitBtn.addEventListener("click", () => {
-  if (toggleFahrenheitBtn.classList.contains("hidden"))
-    return console.error(
-      "No weather data fetched yet, please enter a location to get it's weather data",
-    );
-  displayWeather(activeLocation, 'F');
-  if (localStorage.getItem('temperatureUnit') !== 'F') localStorage.setItem('temperatureUnit', 'F')
-});
-
-const toggleCelciusBtn = document.getElementById("toggle-unit-c");
-toggleCelciusBtn.addEventListener('click', () => {
-if (toggleCelciusBtn.classList.contains('hidden')) return console.error(
-  "No weather data fetched yet, please enter a location to get it's weather data",
-  );
-  displayWeather(activeLocation, 'C')
-  if (localStorage.getItem('temperatureUnit') !== "C")
-    localStorage.setItem("temperatureUnit", "C");
-})
 
 const saveBtn = document.getElementById("save-location-btn");
 saveBtn.addEventListener("click", () => {
