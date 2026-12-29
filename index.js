@@ -166,6 +166,9 @@ async function fetchWeather() {
 async function handleDisplayWeather(location, calledFromSavedLocation) {
   try {
     await fetchWeather();
+    if (!localStorage.getItem('temperatureUnit')) {
+      localStorage.setItem('temperatureUnit', 'F')
+    } 
     const temperatureUnit = localStorage.getItem("temperatureUnit") || "F";
     displayWeather(location, temperatureUnit);
     saveBtn.disabled = calledFromSavedLocation ? true : false;
@@ -289,6 +292,18 @@ function createLocationBtns(location) {
   );
 }
 
+const saveBtn = document.getElementById("save-location-btn");
+saveBtn.addEventListener("click", () => {
+  saveBtn.disabled = true;
+  // Checks if location has been added
+  if (!document.getElementById(`${returnLocation(activeLocation)}`)) {
+    createLocationBtns(activeLocation);
+    saveLocationToLocalStorage(activeLocation);
+  } else {
+    console.warn("Location already added");
+  }
+});
+
 /* Create Saved Location Buttons from localStorage */
 
 const savedLocations = localStorage["savedLocations"]
@@ -361,15 +376,3 @@ function setTimerUntilDayOrNight() {
   setTimeout(setTimerUntilDayOrNight, duration);
 }
 setTimerUntilDayOrNight();
-
-const saveBtn = document.getElementById("save-location-btn");
-saveBtn.addEventListener("click", () => {
-  saveBtn.disabled = true;
-  // Checks if location has been added
-  if (!document.getElementById(`${returnLocation(activeLocation)}`)) {
-    createLocationBtns(activeLocation);
-    saveLocationToLocalStorage(activeLocation);
-  } else {
-    console.warn("Location already added");
-  }
-});
