@@ -55,8 +55,8 @@ if (!storageAvailable()) {
 function saveLocationToLocalStorage(location) {
   if (localStorageSupported) {
     try {
-      savedLocations.push({ ...location });
-      localStorage.setItem("savedLocations", JSON.stringify(savedLocations));
+      storedLocations.push({ ...location });
+      localStorage.setItem("savedLocations", JSON.stringify(storedLocations));
     } catch (err) {
       if (
         err.name === "QuotaExceededError" ||
@@ -263,11 +263,11 @@ function utilizeLocationBtns(
     handleWeatherResponse(location, true);
   });
   removeSavedLocationBtn.addEventListener("click", (e) => {
-    const removedLocationIdx = savedLocations.findIndex(
+    const removedLocationIdx = storedLocations.findIndex(
       ({ id }) => id === e.target.parentElement.id,
     );
-    savedLocations.splice(removedLocationIdx, 1);
-    localStorage.setItem("savedLocations", JSON.stringify(savedLocations));
+    storedLocations.splice(removedLocationIdx, 1);
+    localStorage.setItem("savedLocations", JSON.stringify(storedLocations));
     locationContainerEl.remove();
   });
 }
@@ -306,7 +306,7 @@ saveBtn.addEventListener("click", () => {
 
 /* Create Saved Location Buttons from localStorage */
 
-const savedLocations = localStorage["savedLocations"]
+const storedLocations = localStorage["savedLocations"]
   ? JSON.parse(localStorage["savedLocations"])
   : [];
 
