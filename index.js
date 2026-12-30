@@ -237,20 +237,23 @@ async function handleWeatherResponse(location, calledFromSavedLocation) {
 
 /* Weather Data Event Listeners */
 
-const locationInputForm = document.getElementById("location-input");
-locationInputForm.addEventListener("submit", (e) => {
-  e.preventDefault();
-  const cityInputEl = document.getElementById("city");
-  const stateInputEl = document.getElementById("state");
-  const countryInputEl = document.getElementById("country");
-  activeLocation = {
-    city: cityInputEl.value.trim(),
-    state: stateInputEl.value.trim(),
-    country: countryInputEl.value.trim(),
-  };
-  clearInputs(cityInputEl, stateInputEl, countryInputEl);
-  handleWeatherResponse(activeLocation, false);
-});
+function initializeLocationInputFormEventListener() {
+  const locationInputForm = document.getElementById("location-input");
+  locationInputForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const cityInputEl = document.getElementById("city");
+    const stateInputEl = document.getElementById("state");
+    const countryInputEl = document.getElementById("country");
+    activeLocation = {
+      city: cityInputEl.value.trim(),
+      state: stateInputEl.value.trim(),
+      country: countryInputEl.value.trim(),
+    };
+    clearInputs(cityInputEl, stateInputEl, countryInputEl);
+    handleWeatherResponse(activeLocation, false);
+  });
+}
+initializeLocationInputFormEventListener();
 
 function handleToggleUnit(btn, unit) {
   if (btn.classList.contains(`toggle-unit-${unit}`)) {
@@ -262,15 +265,18 @@ function handleToggleUnit(btn, unit) {
   saveTemperatureUnitToLocalStorage(unit);
 }
 
-const toggleFahrenheitBtn = document.getElementById("toggle-unit-f");
-toggleFahrenheitBtn.addEventListener("click", () => {
-  handleToggleUnit(toggleFahrenheitBtn, "F");
-});
+function initializeToggleUnitEventListeners() {
+  const toggleFahrenheitBtn = document.getElementById("toggle-unit-f");
+  toggleFahrenheitBtn.addEventListener("click", () => {
+    handleToggleUnit(toggleFahrenheitBtn, "F");
+  });
 
-const toggleCelciusBtn = document.getElementById("toggle-unit-c");
-toggleCelciusBtn.addEventListener("click", () => {
-  handleToggleUnit(toggleCelciusBtn, "C");
-});
+  const toggleCelciusBtn = document.getElementById("toggle-unit-c");
+  toggleCelciusBtn.addEventListener("click", () => {
+    handleToggleUnit(toggleCelciusBtn, "C");
+  });
+}
+initializeToggleUnitEventListeners();
 
 /* SAVED LOCATION FEATURE */
 
