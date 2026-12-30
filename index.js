@@ -77,6 +77,21 @@ function saveLocationToLocalStorage(location) {
     );
 }
 
+function saveTemperatureUnitToLocalStorage(unit) {
+  if (localStorageSupported) {
+    try {
+      localStorage.setItem('temperatureUnit', unit)
+    } catch (e) {
+      if (e.name === 'QuotaExceededError' || e.name === 'NS_ERROR_DOM_QUOTA_REACHED') {
+        console.error(`There was an error saving temperatureUnit to localStorage: ${e.message}`)
+      }
+    }
+  } else {
+    console.warn("localStorage unsupported, temperature unit will not be saved.");
+  }
+}
+
+
 /* WEATHER DATA FEATURE */
 
 /* Weather Data Feature Helper Functions */
@@ -235,8 +250,7 @@ toggleFahrenheitBtn.addEventListener("click", () => {
       "No weather data fetched yet, please enter a location to get it's weather data",
     );
   displayWeather(activeLocation, "F");
-  if (localStorage.getItem("temperatureUnit") !== "F")
-    localStorage.setItem("temperatureUnit", "F");
+  if (localStorage.getItem("temperatureUnit") !== "F") saveTemperatureUnitToLocalStorage('F');
 });
 
 const toggleCelciusBtn = document.getElementById("toggle-unit-c");
@@ -246,8 +260,7 @@ toggleCelciusBtn.addEventListener("click", () => {
       "No weather data fetched yet, please enter a location to get it's weather data",
     );
   displayWeather(activeLocation, "C");
-  if (localStorage.getItem("temperatureUnit") !== "C")
-    localStorage.setItem("temperatureUnit", "C");
+  if (localStorage.getItem("temperatureUnit") !== "C") saveTemperatureUnitToLocalStorage('C');
 });
 
 /* SAVED LOCATION FEATURE */
