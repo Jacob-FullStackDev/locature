@@ -352,7 +352,6 @@ function setHoursUntilDayOrNight() {
   if (timeOfDay === "day" && currHour < 18) return 17 - currHour;
   if (timeOfDay === "night" && currHour > 17) return 29 - currHour;
   if (timeOfDay === "night" && currHour < 6) return 5 - currHour;
-  else console.log("Incorrectly reached in setHoursUntilDayOrNightFunction");
 }
 
 function calculateDurationToDayOrNight() {
@@ -376,7 +375,6 @@ function updateElementsBasedOnTimeOfDay() {
 function setTimerUntilDayOrNight() {
   updateElementsBasedOnTimeOfDay();
   const duration = calculateDurationToDayOrNight();
-  console.log(duration / 60000); // converted to minutes
   setTimeout(setTimerUntilDayOrNight, duration);
 }
 setTimerUntilDayOrNight();
