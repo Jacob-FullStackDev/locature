@@ -52,6 +52,7 @@ if (!storageAvailable()) {
   );
 }
 
+const storedLocations = JSON.parse(localStorage["savedLocations"]) || []; // Array of locations that is saved to localStorage
 function saveLocationToLocalStorage(location) {
   if (localStorageSupported) {
     try {
@@ -320,10 +321,6 @@ saveBtn.addEventListener("click", () => {
 });
 
 /* Create Saved Location Buttons from localStorage */
-
-const storedLocations = localStorage["savedLocations"]
-  ? JSON.parse(localStorage["savedLocations"])
-  : [];
 
 if (localStorage["savedLocations"]) {
   for (let i = 0; i < JSON.parse(localStorage["savedLocations"]).length; i++) {
