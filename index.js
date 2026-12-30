@@ -81,10 +81,15 @@ function saveLocationToLocalStorage(location) {
 function saveTemperatureUnitToLocalStorage(unit) {
   if (localStorageSupported) {
     try {
-      localStorage.setItem('temperatureUnit', unit)
+      localStorage.setItem("temperatureUnit", unit);
     } catch (e) {
-      if (e.name === 'QuotaExceededError' || e.name === 'NS_ERROR_DOM_QUOTA_REACHED') {
-        console.error(`There was an error saving temperatureUnit to localStorage: ${e.message}`)
+      if (
+        e.name === "QuotaExceededError" ||
+        e.name === "NS_ERROR_DOM_QUOTA_REACHED"
+      ) {
+        console.error(
+          `There was an error saving temperatureUnit to localStorage: ${e.message}`,
+        );
       }
     }
   } else {
@@ -93,7 +98,6 @@ function saveTemperatureUnitToLocalStorage(unit) {
     );
   }
 }
-
 
 /* WEATHER DATA FEATURE */
 
@@ -184,9 +188,9 @@ async function fetchWeather() {
 async function handleDisplayWeather(location, calledFromSavedLocation) {
   try {
     await fetchWeather();
-    if (!localStorage.getItem('temperatureUnit')) {
-      localStorage.setItem('temperatureUnit', 'F')
-    } 
+    if (!localStorage.getItem("temperatureUnit")) {
+      localStorage.setItem("temperatureUnit", "F");
+    }
     const temperatureUnit = localStorage.getItem("temperatureUnit") || "F";
     displayWeather(location, temperatureUnit);
     saveBtn.disabled = calledFromSavedLocation ? true : false;
@@ -246,24 +250,24 @@ locationInputForm.addEventListener("submit", (e) => {
   handleWeatherResponse(activeLocation, false);
 });
 
-const toggleFahrenheitBtn = document.getElementById("toggle-unit-f");
-toggleFahrenheitBtn.addEventListener("click", () => {
-  if (toggleFahrenheitBtn.classList.contains("hidden"))
+function handleToggleUnit(btn, unit) {
+  if (btn.classList.contains(`toggle-unit-${unit}`)) {
     return console.error(
       "No weather data fetched yet, please enter a location to get it's weather data",
     );
-  displayWeather(activeLocation, "F");
-  if (localStorage.getItem("temperatureUnit") !== "F") saveTemperatureUnitToLocalStorage('F');
+  }
+  displayWeather(activeLocation, unit);
+  saveTemperatureUnitToLocalStorage(unit);
+}
+
+const toggleFahrenheitBtn = document.getElementById("toggle-unit-f");
+toggleFahrenheitBtn.addEventListener("click", () => {
+  handleToggleUnit(toggleFahrenheitBtn, "F");
 });
 
 const toggleCelciusBtn = document.getElementById("toggle-unit-c");
 toggleCelciusBtn.addEventListener("click", () => {
-  if (toggleCelciusBtn.classList.contains("hidden"))
-    return console.error(
-      "No weather data fetched yet, please enter a location to get it's weather data",
-    );
-  displayWeather(activeLocation, "C");
-  if (localStorage.getItem("temperatureUnit") !== "C") saveTemperatureUnitToLocalStorage('C');
+  handleToggleUnit(toggleCelciusBtn, "C");
 });
 
 /* SAVED LOCATION FEATURE */
