@@ -1,5 +1,5 @@
 "use strict";
-/* INITIAL GLOBAL STATE */
+/* GLOBAL STATE */
 
 let weatherData = null;
 let localStorageSupported = true;
@@ -8,6 +8,8 @@ let activeLocation = {
   state: "",
   country: "",
 };
+
+const saveBtn = document.getElementById("save-location-btn");
 
 /* HELPER FUNCTIONS */
 
@@ -312,7 +314,6 @@ function createLocationBtns(location) {
   );
 }
 
-const saveBtn = document.getElementById("save-location-btn");
 saveBtn.addEventListener("click", () => {
   saveBtn.disabled = true;
   // Checks if location has been added
