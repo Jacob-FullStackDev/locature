@@ -57,23 +57,23 @@ function saveLocationToLocalStorage(location) {
     try {
       storedLocations.push({ ...location });
       localStorage.setItem("savedLocations", JSON.stringify(storedLocations));
-    } catch (err) {
+    } catch (e) {
       if (
-        err.name === "QuotaExceededError" ||
-        err.name === "NS_ERROR_DOM_QUOTA_REACHED"
+        e.name === "QuotaExceededError" ||
+        e.name === "NS_ERROR_DOM_QUOTA_REACHED"
       ) {
         console.error(
           "Local storage is full, couldn't save location to local storage, to save it please delete a few locations to clear space.",
         );
       } else {
         console.error(
-          `There was an error saving location to localStorage: ${err.message}`,
+          `There was an error saving location to localStorage: ${e.message}`,
         );
       }
     }
   } else
     console.warn(
-      "Location couldn't be saved to local storage, the saved location will be cleared after you exit or reload the page",
+      "Local storage unsupported, location couldn't be saved to local storage, the saved location will be cleared after you exit or reload the page.",
     );
 }
 
@@ -87,7 +87,9 @@ function saveTemperatureUnitToLocalStorage(unit) {
       }
     }
   } else {
-    console.warn("localStorage unsupported, temperature unit will not be saved.");
+    console.warn(
+      "Local storage unsupported, unit couldn't be saved to local storage, temperature unit will revert to °F after you exit or reload the page.",
+    );
   }
 }
 
