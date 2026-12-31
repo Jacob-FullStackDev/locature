@@ -300,16 +300,23 @@ function utilizeLocationBtns(
   });
 }
 
+function setLocationDataAttributes(el, location) {
+  el.dataset.city = location.city;
+  el.dataset.state = location.state;
+  el.dataset.country = location.country;
+}
+
 function createLocationBtns(location) {
   const savedLocationsEl = document.getElementById(
     "saved-locations-btns-container",
   );
   const savedLocationContainerEl = document.createElement("div");
-  const savedLocationBtn = document.createElement("button");
   savedLocationContainerEl.id = returnLocation(location);
+  const savedLocationBtn = document.createElement("button");
   savedLocationBtn.textContent = `Fetch ${returnLocation(location)}`;
   const removeSavedLocationBtn = document.createElement("button");
   removeSavedLocationBtn.textContent = "Remove location";
+  setLocationDataAttributes(savedLocationContainerEl, location);
   savedLocationContainerEl.append(savedLocationBtn, removeSavedLocationBtn);
   savedLocationsEl.append(savedLocationContainerEl);
   utilizeLocationBtns(
