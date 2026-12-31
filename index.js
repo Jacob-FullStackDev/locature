@@ -10,6 +10,9 @@ let activeLocation = {
 };
 
 const saveBtn = document.getElementById("save-location-btn");
+const savedLocationsEl = document.getElementById(
+  "saved-locations-btns-container",
+);
 
 /* HELPER FUNCTIONS */
 
@@ -294,11 +297,23 @@ function utilizeLocationBtns(
     const removedLocationIdx = storedLocations.findIndex(
       ({ id }) => id === e.target.parentElement.id,
     );
+    console.log(removedLocationIdx);
     storedLocations.splice(removedLocationIdx, 1);
     localStorage.setItem("savedLocations", JSON.stringify(storedLocations));
     locationContainerEl.remove();
   });
 }
+
+function initializeSavedLocationEventListeners() {
+  // savedLocationsEl.addEventListener("click", (e) => {
+  //   if (e.target.tagName !== "BUTTON") return;
+  //   if (e.target.classList.contains("remove-location-btn")) {
+  //     console.log(e.target.parentElement);
+  //   }
+  // });
+}
+
+initializeSavedLocationEventListeners();
 
 function setLocationDataAttributes(el, location) {
   el.dataset.city = location.city;
@@ -307,15 +322,13 @@ function setLocationDataAttributes(el, location) {
 }
 
 function createLocationBtns(location) {
-  const savedLocationsEl = document.getElementById(
-    "saved-locations-btns-container",
-  );
   const savedLocationContainerEl = document.createElement("div");
   savedLocationContainerEl.id = returnLocation(location);
   const savedLocationBtn = document.createElement("button");
   savedLocationBtn.textContent = `Fetch ${returnLocation(location)}`;
   const removeSavedLocationBtn = document.createElement("button");
   removeSavedLocationBtn.textContent = "Remove location";
+  removeSavedLocationBtn.classList.add("remove-location-btn");
   setLocationDataAttributes(savedLocationContainerEl, location);
   savedLocationContainerEl.append(savedLocationBtn, removeSavedLocationBtn);
   savedLocationsEl.append(savedLocationContainerEl);
