@@ -309,9 +309,14 @@ function initializeSavedLocationEventListeners() {
   savedLocationsEl.addEventListener("click", (e) => {
     if (e.target.tagName !== "BUTTON") return;
     if (e.target.classList.contains("remove-location-btn")) {
-      for (const location of savedLocations) {
-        console.log(location);
+      let removedLocationIdx;
+      for (const [idx, location] of Object.entries(savedLocations)) {
+        if (location.id === e.target.parentElement.id) {
+          removedLocationIdx = Number(idx);
+          break;
+        }
       }
+      console.log(removedLocationIdx);
     }
   });
 }
