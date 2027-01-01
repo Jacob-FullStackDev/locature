@@ -309,9 +309,9 @@ function initializeSavedLocationEventListeners() {
   savedLocationsEl.addEventListener("click", (e) => {
     if (e.target.tagName !== "BUTTON") return;
     if (e.target.classList.contains("remove-location-btn")) {
-      savedLocationsEl.forEach((location) => {
+      for (const location of savedLocations) {
         console.log(location);
-      });
+      }
     }
   });
 }
@@ -327,7 +327,7 @@ function setLocationDataAttributes(el, location) {
 function createLocationBtns(location) {
   const savedLocationContainerEl = document.createElement("div");
   savedLocationContainerEl.id = returnLocation(location);
-  savedLocationsEl.className = "saved-location";
+  savedLocationContainerEl.className = "saved-location";
   const savedLocationBtn = document.createElement("button");
   savedLocationBtn.textContent = `Fetch ${returnLocation(location)}`;
   const removeSavedLocationBtn = document.createElement("button");
