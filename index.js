@@ -290,27 +290,30 @@ function utilizeLocationBtns(
   location,
 ) {
   // Assigns event listeners to buttons
-  savedLocationBtn.addEventListener("click", () => {
-    handleWeatherResponse(location, true);
-  });
-  removeSavedLocationBtn.addEventListener("click", (e) => {
-    const removedLocationIdx = storedLocations.findIndex(
-      ({ id }) => id === e.target.parentElement.id,
-    );
-    console.log(removedLocationIdx);
-    storedLocations.splice(removedLocationIdx, 1);
-    localStorage.setItem("savedLocations", JSON.stringify(storedLocations));
-    locationContainerEl.remove();
-  });
+  // savedLocationBtn.addEventListener("click", () => {
+  //   handleWeatherResponse(location, true);
+  // });
+  // removeSavedLocationBtn.addEventListener("click", (e) => {
+  //   const removedLocationIdx = storedLocations.findIndex(
+  //     ({ id }) => id === e.target.parentElement.id,
+  //   );
+  //   console.log(removedLocationIdx);
+  //   storedLocations.splice(removedLocationIdx, 1);
+  //   localStorage.setItem("savedLocations", JSON.stringify(storedLocations));
+  //   locationContainerEl.remove();
+  // });
 }
 
 function initializeSavedLocationEventListeners() {
-  // savedLocationsEl.addEventListener("click", (e) => {
-  //   if (e.target.tagName !== "BUTTON") return;
-  //   if (e.target.classList.contains("remove-location-btn")) {
-  //     console.log(e.target.parentElement);
-  //   }
-  // });
+  const savedLocations = document.getElementsByClassName("saved-location");
+  savedLocationsEl.addEventListener("click", (e) => {
+    if (e.target.tagName !== "BUTTON") return;
+    if (e.target.classList.contains("remove-location-btn")) {
+      savedLocationsEl.forEach((location) => {
+        console.log(location);
+      });
+    }
+  });
 }
 
 initializeSavedLocationEventListeners();
@@ -324,6 +327,7 @@ function setLocationDataAttributes(el, location) {
 function createLocationBtns(location) {
   const savedLocationContainerEl = document.createElement("div");
   savedLocationContainerEl.id = returnLocation(location);
+  savedLocationsEl.className = "saved-location";
   const savedLocationBtn = document.createElement("button");
   savedLocationBtn.textContent = `Fetch ${returnLocation(location)}`;
   const removeSavedLocationBtn = document.createElement("button");
