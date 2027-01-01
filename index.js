@@ -316,7 +316,10 @@ function initializeSavedLocationEventListeners() {
           break;
         }
       }
-      console.log(removedLocationIdx);
+      storedLocations.splice(removedLocationIdx, 1);
+      const parentEl = e.target.parentElement;
+      parentEl.remove();
+      localStorage.setItem("savedLocations", JSON.stringify(storedLocations));
     }
   });
 }
