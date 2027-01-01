@@ -304,6 +304,13 @@ function utilizeLocationBtns(
   // });
 }
 
+function removeSavedLocation(locationIdx, event) {
+  const parentEl = event.target.parentElement;
+  storedLocations.splice(locationIdx, 1);
+  parentEl.remove();
+  localStorage.setItem("savedLocations", JSON.stringify(storedLocations));
+}
+
 function initializeSavedLocationEventListeners() {
   const savedLocations = document.getElementsByClassName("saved-location");
   savedLocationsEl.addEventListener("click", (e) => {
@@ -316,10 +323,7 @@ function initializeSavedLocationEventListeners() {
           break;
         }
       }
-      storedLocations.splice(removedLocationIdx, 1);
-      const parentEl = e.target.parentElement;
-      parentEl.remove();
-      localStorage.setItem("savedLocations", JSON.stringify(storedLocations));
+      removeSavedLocation(removedLocationIdx, e);
     }
   });
 }
